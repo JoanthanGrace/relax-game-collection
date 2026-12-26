@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101c2b">
+<meta name="theme-color" content="#f7f3e7">
 <title>拾光立体馆 · 五个掌上小世界</title>
 <style>
 *{box-sizing:border-box}html{background:#101c2b;color:#fbf5df;min-height:100%;font:16px/1.52 system-ui,-apple-system,"PingFang SC",sans-serif}
@@ -71,15 +71,59 @@ footer{margin-top:16px}.mark{font-size:14px}#progress{font-size:12px}header{padd
 }
 @media(max-width:368px){main{padding-left:11px;padding-right:11px}.grid{gap:9px}.card:nth-child(n+2) .copy{padding:11px 9px}.card .num{letter-spacing:0}.card:first-child .art{width:43%}.card:nth-child(n+2) .title .go{display:none}.card:first-child .copy{padding:13px 11px}}
 @media(min-width:831px) and (max-height:800px){.summary{padding:20px 0}.summary h1{font-size:49px}main{max-width:1010px}.card:nth-child(-n+2) .number{display:none}.card .copy{padding:12px 19px}.card .hint{margin-bottom:9px}.card .art{aspect-ratio:1.57}footer{margin-top:13px}}
+/* Printed box fronts, a star tally and an uninterrupted play surface. */
+html{color:#122e3c;background:#f7f3e7}
+body{background:none}
+header{border-color:#1c323a40}
+.mark{letter-spacing:.06em}
+.mark svg path:first-child{fill:#ffba26}.mark svg path:nth-child(2){fill:#cf3d29}.mark svg path:nth-child(3){fill:#154386}
+#progress,#progress span{color:#112c3c}
+#progress span{color:#c4361d}
+h1{letter-spacing:-.035em}
+h1 em{color:#c93623}
+.summary p,.card .hint,footer,.card .upper{color:#40555b}
+.card,.card:nth-child(n+1){border:0;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.card .art{border-radius:4px;border:1px solid #12334147;box-shadow:0 3px #122e3c}
+.card .art:after{box-shadow:none}
+.card .copy{padding:18px 1px 12px}
+.card .name{font-family:"Songti SC","Noto Serif CJK SC",serif;letter-spacing:0;font-weight:900}
+.card .upper{font-size:13px}
+.card .num{color:#a83d24}
+.card .go,.card:hover .go{border-radius:2px;color:#fff8e7;background:#133344}
+.card:hover .go{background:#bd341e}
+.card:nth-child(-n+2) .number{color:#355663}
+.card .number{font:700 12px ui-monospace,monospace}
+.launch{border-color:#16314745;color:#b63722}
+footer{border-top:1px solid #16314733}
+footer button{color:#112b36}
+#sport{background:#102533}.back{color:#fffbdc}
+a:focus-visible,button:focus-visible{outline-color:#c03e28}
+@media(max-width:830px),(max-aspect-ratio:1/1){
+ .card:nth-child(n+2) .copy{padding:14px 0 8px}
+ .card:nth-child(n+1) .name{letter-spacing:0}
+ .card:nth-child(n+2) .title .go{background:transparent;color:#b13725}
+ .card:nth-child(n+2) .art{aspect-ratio:1}
+ .card:nth-child(1) .art{aspect-ratio:1}
+ .card:first-child .copy{padding:5px 4px 8px 18px}
+ .grid{gap:19px 14px}
+}
+@media(max-width:390px){
+ .card:first-child .name{font-size:19px}
+ .card:first-child .hint{font-size:12px}
+ .card:first-child .launch .go{width:25px;height:25px}
+ .card:first-child .launch{font-size:13px;min-height:30px}
+ .card .upper{font-size:11px}
+}
+
 </style></head>
 <body>
 <main id="gallery">
 <header><div class="mark"><svg viewBox="0 0 40 44" fill="none" aria-hidden="true"><path d="M2 11 20 1 38 11 20 22Z" fill="#ffe07f"/><path d="M2 14 18.5 24 18.5 43 2 33Z" fill="#71beef"/><path d="M38 14 21.5 24 21.5 43 38 33Z" fill="#8ef3cf"/></svg>拾光游乐场</div><div id="progress"></div></header>
-<section class="summary"><h1>拾光<em>立体馆</em></h1><p>5 个小世界，30 个关卡。选一款，单手就能玩。</p></section>
+<section class="summary"><h1>拾光<em>立体馆</em></h1><p>5 个掌上模型，30 道关卡</p></section>
 <section class="grid" id="games" aria-label="选择游戏"></section>
 <footer><span id="foot">进度保存在当前设备</span><button id="help">操作说明与存档 ↗</button></footer>
 </main>
-<dialog id="tips"><h2>怎么玩</h2><p>点一张封面，左右箭头可以自由选关。点「开始挑战」后，按画面里的提示操作。电脑上可用鼠标代替手指。</p><p>对局左上角可以暂停，再点「返回选关」就能换关。选关页左上角可回到立体馆，右上角可开关音效。</p><p>每关最多三颗星，最高分和星星保存在当前浏览器。不保留中途退出的对局。清除浏览数据或使用隐私窗口会影响存档。</p><form method="dialog"><button>明白了</button></form></dialog>
+<dialog id="tips"><h2>怎么玩</h2><p>点一张封面，左右箭头可以自由选关。点选关栏下面的大按钮开始，按画面提示操作。电脑上可用鼠标代替手指。</p><p>对局左上角可以暂停，再点「返回选关」就能换关。选关页左上角可回到立体馆，右上角可开关音效。</p><p>每关最多三颗星，最高分和星星保存在当前浏览器。不保留中途退出的对局。清除浏览数据或使用隐私窗口会影响存档。</p><form method="dialog"><button>明白了</button></form></dialog>
 <section id="sport" hidden><a class="back" href="#" id="back">‹　返回立体馆</a><div id="screen"></div>
 <div class="error" id="note" hidden><p id="message"></p><a href="#">返回立体馆</a></div></section>
 <script src="源码/render.js"></script>
@@ -88,7 +132,7 @@ footer{margin-top:16px}.mark{font-size:14px}#progress{font-size:12px}header{padd
 'use strict'
 const $=id=>document.getElementById(id)
 const entries=[
- ['16-snow','雪线快递','左右拖动，送企鹅滑过跳台',5,'#ffc958','#6ab1e3'],
+ ['16-snow','雪线快递','左右拖动，送信过雪山',5,'#ffc958','#6ab1e3'],
  ['17-lift','浮岛起重机','瞄准楼顶，轻点松钩',5,'#ffad99','#3aabd7'],
  ['18-orbit','星轨翻盘','滑动星盘，收齐三颗星',10,'#9df0d7','#23194d'],
  ['19-magnet','磁力小工厂','划过同类，松手归位',5,'#9eddfa','#1d4b62'],

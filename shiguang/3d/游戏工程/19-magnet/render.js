@@ -15,6 +15,7 @@ function decode(s){
  for(let i=0;i<s.length;i++){const v=alphabet.indexOf(s[i]);if(v<0)break;n=n<<6|v;b+=6;if(b>=8){b-=8;buf[j++]=n>>b&255}}
  return new DataView(buf.buffer)
 }
+const enamel={ '364460':'411b25','75baba':'f4ad5d','2a5967':'13282e','3e7783':'234051','37707c':'254353','ffb94f':'f9a934' }
 function bake(){
  let maps=[],length=0,idx={}
  for(const name of Object.keys(library)){
@@ -24,7 +25,7 @@ function bake(){
    const block=new Float32Array(m*30)
    let k=0
    for(let j=0;j<m;j++){
-    const p=4+n*6+j*7,col=palette[view.getUint8(p+6)],tone=rgb(col),mask=col[0]==='@'?1:0
+    const p=4+n*6+j*7,col=palette[view.getUint8(p+6)],tone=rgb(name==='belt'?(enamel[col]||col):col),mask=col[0]==='@'?1:0
     const a=V[view.getUint16(p,true)],b=V[view.getUint16(p+2,true)],c=V[view.getUint16(p+4,true)]
     const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=c[0]-a[0],v=c[1]-a[1],w=c[2]-a[2]
     const X=y*w-z*v,Y=z*u-x*w,Z=x*v-y*u,h=hypot(X,Y,Z)||1
@@ -39,30 +40,98 @@ function bake(){
  for(const block of maps){vertices.set(block,where);where+=block.length}
  return {idx,vertices}
 }
-const vert=
-'attribute vec3 aP,aN;attribute vec4 aC;'+
-'uniform mat3 uR,uView;uniform vec3 uO,uS,uTarget,uLight;uniform vec4 uTint,uLens,uFit,uClip;uniform float uFog;'+
-'varying vec4 vColor;varying vec2 vXY;varying float vFog;'+
-'void main(){vec3 world=uR*(aP*uS)+uO; vec3 cam=uView*(world-uTarget); float d=cam.z+uLens.y;'+
-'float w=mix(1.0,d,uLens.z);vec2 xy=cam.xy*uLens.x*vec2(1.,uLens.w);'+
-'gl_Position=vec4(xy*uFit.xy+uFit.zw*w,uClip.x*d+uClip.y,w);'+
-'vec3 n=normalize(uR*(aN/uS)); vec3 c=mix(aC.rgb,uTint.rgb,aC.a*step(-.001,uTint.r));'+
-'vec3 light=normalize(uLight); float sun=max(0.,dot(n,light)); float hemi=.5+.5*n.z;'+
-'vec3 edge=vec3(.047,.074,.109)*pow(1.0-abs((uView*n).z),3.0)*hemi;'+
-'vec3 fill=c*(vec3(.665,.692,.786)+hemi*vec3(.16,.154,.13)+sun*vec3(.313,.268,.207));'+
-'float rim=max(0.,dot(n,vec3(.32,.84,.47)));vec3 reflected=vec3(.13,.158,.193)*pow(rim,4.0);'+
-'vec3 film=fill+edge+reflected;film=mix(film,c,uClip.z);vColor=vec4(film,abs(uTint.w));'+
-'vFog=smoothstep(uClip.w,uClip.w+max(.1,uFog),d);vXY=aP.xy*2.;}'
-const frag=
-'precision mediump float;varying vec4 vColor;varying vec2 vXY;varying float vFog;uniform vec4 uAir;'+
-'void main(){float a=vColor.w;if(uAir.a>.5)a*=1.-smoothstep(.035,1.,dot(vXY,vXY));'+
-'gl_FragColor=vec4(mix(vColor.rgb,uAir.rgb,vFog),a);}'
+// Palette chosen by the actual Blender meshes in the active scene.
+// Single-pass faceted material, hemisphere bounce and coloured rim light.
+const snow=!!library.puffBody,harbor=!!library.tug,stars=!!library.orbBall,iron=!!library.magHead
+const lightTint=snow?'vec3(1.00,.83,.67)':harbor?'vec3(.97,.81,.59)':stars?'vec3(.57,.87,1.0)':iron?'vec3(1.0,.85,.48)':'vec3(.99,.74,.53)'
+const amb=snow?'vec3(.56,.642,.778)':harbor?'vec3(.485,.61,.652)':stars?'vec3(.41,.52,.678)':iron?'vec3(.53,.535,.609)':'vec3(.635,.598,.622)'
+const bounce=stars?'vec3(.18,.7,.95)':harbor?'vec3(.1,.568,.638)':iron?'vec3(.82,.724,.54)':snow?'vec3(.49,.843,.98)':'vec3(1.,.72,.5)'
+const vert=`
+attribute vec3 aP,aN;
+attribute vec4 aC;
+uniform mat3 uR,uView;
+uniform vec3 uO,uS,uTarget,uLight;
+uniform vec4 uTint,uLens,uFit,uClip;
+uniform float uFog;
+varying vec4 vColor;varying vec2 vXY;varying float vFog;
+void main(){
+ vec3 world=uR*(aP*uS)+uO;
+ vec3 cam=uView*(world-uTarget);
+ float d=cam.z+uLens.y;
+ float w=mix(1.0,d,uLens.z);
+ vec2 xy=cam.xy*uLens.x*vec2(1.,uLens.w);
+ gl_Position=vec4(xy*uFit.xy+uFit.zw*w,uClip.x*d+uClip.y,w);
+ vec3 n=normalize(uR*(aN/uS));
+ vec3 c=mix(aC.rgb,uTint.rgb,aC.a*step(-.001,uTint.r));
+ vec3 light=normalize(uLight);
+ float sky=.5+.5*n.z;
+ float key=max(dot(n,light),0.);
+ float sheen=clamp(1.-abs((uView*n).z),0.,1.);
+ float spec=pow(max(dot(normalize(uView*light-vec3(0.,0.,.88)),uView*n),0.),18.);
+ float back=max(0.,dot(n,vec3(.45,.76,.46)));
+ vec3 edge=${bounce}*(.103*sheen*sheen*sky+.131*back*back*back+.083*(1.-sky)*(1.-sky));
+ vec3 film=c*(${amb}+sky*vec3(.118,.157,.17)+key*${lightTint}*.45)+edge+${lightTint}*spec*.108;
+ film=mix(film,vec3(dot(film,vec3(.21,.68,.11))),-.068);
+ film=(film-.48)*1.027+.48;
+ film=mix(film,c,max(0.,uClip.z));
+ vColor=vec4(film,abs(uTint.w));vFog=smoothstep(uClip.w,uClip.w+max(.1,uFog),d);
+ vXY=${harbor?'uClip.z<-.5?world.xy:aP.xy*2.':'aP.xy*2.'};
+}`
+const seaSurface=`
+ // Wind in fractions of the in-game second. The chart stays anchored to the water.
+ if (uAir.w<0.) {
+  float t=-uAir.w;
+  vec2 p=vXY;
+  float h=sin(.87*p.y+.39*p.x+.237*t)+.62*sin(1.781*p.x-.46*p.y+.219*t)+.37*cos(3.17*p.y-.32*t);
+  float sand=1.-smoothstep(.0,2.28,length(p-vec2(-2.65,-4.11)));
+  float coast=smoothstep(2.28,4.34,abs(p.x)+h*.25);
+  col=mix(vec3(.035,.411,.55),vec3(.102,.702,.726),.76+.14*h+.09*sin(p.y*.67));
+  col=mix(col,vec3(.491,.88,.743),.61*coast+.39*sand);
+  float wave=sin(10.51*p.y+t+.52*sin(4.*p.x+.4*t))+.68*sin(5.72*p.x-t*.402);
+  col+=vec3(.088,.116,.092)*smoothstep(1.51,1.67,wave)*(.57+.47*cos(p.x+p.y*.69+1.7*t));
+  vec2 seam=abs(fract(.45455*p+.5)-.5);
+  col+=vec3(.021,.033,.031)*(1.-smoothstep(.0015,.005,min(seam.x,seam.y)));
+ }`
+const frag=`
+precision mediump float;
+varying vec4 vColor;varying vec2 vXY;varying float vFog;
+uniform vec4 uAir;
+void main(){
+ float a=vColor.w;
+ if(uAir.a>.5)a*=1.-smoothstep(.035,1.,dot(vXY,vXY));
+ vec3 col=vColor.rgb;
+ ${harbor?seaSurface:''}
+ gl_FragColor=vec4(mix(col,uAir.rgb,vFog),a);
+}`
 const screenV='attribute vec2 aQ;varying vec2 uv;void main(){uv=vec2(.5+aQ.x*.5,.5-aQ.y*.5);gl_Position=vec4(aQ,.999,1.);}'
 const screenF='precision mediump float;varying vec2 uv;uniform sampler2D paint;void main(){gl_FragColor=texture2D(paint,uv);}'
-const skyF='precision mediump float;varying vec2 uv;uniform vec3 uTop,uBottom;uniform vec4 uSun;'+
-'void main(){float h=smoothstep(.04,.84,uv.y);vec3 sky=mix(uTop,uBottom,h);'+
-'float d=length((uv-uSun.xy)*vec2(1.,uSun.w));sky=mix(sky,vec3(1.,.91,.71),.31*exp(-4.8*d));'+
-'gl_FragColor=vec4(mix(sky,vec3(1.,.97,.793),1.-smoothstep(uSun.z-.002,uSun.z+.002,d)),1.);}'
+const skyF=`
+precision mediump float;varying vec2 uv;uniform vec3 uTop,uBottom;uniform vec4 uSun;
+void main(){
+ float h=smoothstep(.014,.81,uv.y);vec3 sky=mix(uTop,uBottom,h);
+ vec2 p=(uv-uSun.xy)*vec2(1.,uSun.w);
+ float d=length(p);
+ ${stars?`
+ float neb=uv.x*.691+uv.y*.813-.524+.079*cos(uv.x*5.47+uv.y*2.63);
+ sky+=vec3(.045,.174,.232)*exp(-9.6*abs(neb));
+ float part=1.-smoothstep(.096,.098,abs(uv.y+.19*uv.x-.641));
+ sky+=.027*part*vec3(.3,.52,1.);
+ sky+=vec3(.052,.055,.17)*exp(-44.*abs(uv.y+.865*uv.x-.832));
+ vec2 g=uv*vec2(37.,37.*uSun.w);
+ vec2 id=floor(g);
+ float star=fract(sin(dot(id,vec2(9.866,7.86)))*531.26);
+ float disc=length(fract(g)-vec2(.33+.27*star,.58-.31*star));
+ sky+=vec3(.53,.86,1.)*step(.837,star)*(1.-smoothstep(.014,.121,disc));
+ `:`
+ sky=mix(sky,vec3(1.,.864,.606),.397*exp(-4.8*d));
+ sky=mix(sky,vec3(1.,.962,.767),1.-smoothstep(uSun.z-.002,uSun.z+.002,d));
+ sky+=vec3(.085,.072,.045)*(1.-smoothstep(.001,.003,abs(d-uSun.z-.037)));
+ `}
+ sky*=1.-.137*dot(uv-.5,uv-.5);
+ gl_FragColor=vec4(sky,1.);
+}`
+let tide=0
+
 function shader(type,txt){
  let s=gl.createShader(type);gl.shaderSource(s,txt);gl.compileShader(s)
  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('shader '+gl.getShaderInfoLog(s))
@@ -122,7 +191,8 @@ function display(shader){
 function resize(W0,H0,X0,Y0,scale){
  cw=W0;ch=H0;sx=scale/cw*390;sy=scale/ch*760;cx=(X0+195*scale)/cw*2-1;cy=1-(Y0+380*scale)/ch*2
 }
-function start(top,bottom,sun=[.73,.171,.124]){
+function start(top,bottom,sun=[.73,.171,.124],clock=0){
+ tide=clock%512+1
  calls=0;tris=0;stack=[];root=null
  gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
  gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND)
@@ -166,7 +236,7 @@ function show(name,x=0,y=0,z=0,kx=1,ky=kx,kz=kx,rz=0,rx=0,ry=0,tone=null,opacity
  if(opacity<.999)gl.depthMask(false)
  gl.uniformMatrix3fv(o.uR,false,r);gl.uniform3f(o.uO,x,y,z);gl.uniform3f(o.uS,kx,ky,kz)
  gl.uniform4f(o.uTint,tint[0],tint[1],tint[2],opacity)
- gl.uniform4f(o.uAir,fogCol[0],fogCol[1],fogCol[2],shadow?1:0)
+ gl.uniform4f(o.uAir,fogCol[0],fogCol[1],fogCol[2],shadow?1:flat<-.5?-tide:0)
  gl.uniform4f(o.uClip,clipA,clipB,shadow?1:flat,nearFog)
  gl.drawArrays(gl.TRIANGLES,n[0],n[1]);calls++;tris+=n[1]/3
  if(opacity<.999)gl.depthMask(true)

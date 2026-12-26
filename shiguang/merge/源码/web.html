@@ -17,6 +17,33 @@ small{font-size:13px;color:var(--txt)}.case{width:min(50vw,calc(48dvh - 18px),47
 main{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);gap:0;flex-direction:column}aside{width:100%;display:flex;justify-content:center;padding:5px 10px}
 header,h1,p,small,button b{display:none}nav{margin:0;display:flex;gap:10px}button{padding:3px 12px 3px 6px;gap:7px;border-radius:22px}button .av{width:25px;height:25px}button strong{font-size:13px}button:hover{transform:none}.case{width:100%;height:auto;flex:1;min-height:0;max-height:none;border:0;border-radius:0;box-shadow:none}}
 @media(max-height:500px) and (orientation:landscape){main{flex-direction:row}aside{width:44%;height:auto}nav{display:grid}button b{display:block;font-size:10px}button{padding:6px 16px 6px 9px}.case{height:100%;width:56%}}
+/* 航空明信片与夜航藏书票 */
+body{--bg:#e8f5ee;--alt:#fff8e9;--tone:#ffd657;--txt:#254768;--edge:#18324a;color:#182a44}
+body.cat{--bg:#091e30;--alt:#153646;--tone:#f0c875;--txt:#c4d7cf;--edge:#937440;color:#fff2ce}
+main{background-color:var(--bg);background-image:linear-gradient(90deg,#127e9b0e 1px,transparent 1px),linear-gradient(#127e9b0e 1px,transparent 1px);background-size:28px 28px}
+body.cat main{background:radial-gradient(ellipse at 40% 44%,#175254,#0c2b37 56%,#081728 100%)}
+header{color:inherit;font-weight:800}
+body.cat header{color:var(--tone)}
+mark{border-radius:0;border:none;background:#e74521;box-shadow:7px -7px #1e617b,14px 0 #ffd655;width:8px;height:8px;margin-left:2px;margin-right:16px}
+body.cat mark{background:var(--tone);border-radius:50%;width:16px;height:16px;margin-right:6px;box-shadow:none}body.cat mark:after{content:"";display:block;transform:translate(4px,-3px);background:#103741;width:15px;height:15px;border-radius:50%}
+h1{-webkit-text-stroke:.5px}body.cat h1{font-family:"Songti SC","STSong",serif;font-weight:800;letter-spacing:.025em}
+button{border-radius:4px;border-width:2px;box-shadow:3px 3px var(--edge);outline-offset:4px}
+body.cat button{border-width:1px;box-shadow:none;border-radius:8px 22px}
+body.cat button[aria-pressed=true]{background:#f6d38a}
+button:focus-visible{outline:3px solid #e8552f}
+@media(min-width:721px) and (min-height:511px){
+ .case{border-radius:10px;border-color:#182a44;box-shadow:14px 18px 0 #19305526}
+ body.cat .case{border:3px double #daac67;border-radius:42px;box-shadow:0 18px 47px #040b197a}
+ nav{max-width:316px}
+}
+@media(min-width:721px) and (max-height:638px){
+ h1{font-size:34px;margin:12px 0}p{font-size:14px}nav{margin:17px 0}button .av{width:40px;height:40px}button{padding:7px 12px}
+}
+@media(max-width:720px),(max-height:510px){
+ button{box-shadow:none;border-width:1px;padding:3px 10px 3px 6px}body.cat button{border-radius:4px 13px}aside{background:var(--bg);min-height:40px}
+}
+@media(max-width:360px){nav{gap:6px}button strong{font-size:12px}button .av{width:23px;height:23px}}
+
 </style></head>
 <body><main><aside><header><mark></mark>拾光游乐场　·　合成馆</header><h1>再合一次，<br>就差一颗。</h1>
 <p>轻点投放，或按住左右瞄准再松手。<br>把两颗同级小球合成一颗更大的。</p>

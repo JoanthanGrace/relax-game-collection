@@ -6,8 +6,8 @@ const meta={id:'16',slug:'snow',name:'雪线快递',tag:'单板  ·  反应',tag
  how:'左右拖动转弯，冲上蓝色跳台',star:'三星目标　不撞软栏，收齐七成星章',goal:'躲开软栏，沿星章滑进终点',
  levels:['松林初雪','邮差小径','飞跃溪谷','落日山脊','极光快线']}
 const zones=[
- ['#409edc','#e7f9ff','#c4e2f5','#fff6df'],['#4dbfcf','#f5fcdd','#c3e3db','#ffeeab'],
- ['#6765bd','#f1def1','#b4c7ea','#fff5df'],['#ec8877','#ffe1be','#f1d9ce','#ffe07e'],['#174474','#59dfd6','#acd6ed','#f1ffd6']]
+ ['#4dabb7','#fff6d2','#d6ecee','#fff6df'],['#66bdce','#fff2c8','#c8ebeb','#ffeeab'],
+ ['#758cc5','#ffebcd','#c9d7ea','#fff5df'],['#da6f62','#ffdbaf','#f1dfd5','#ffe07e'],['#174474','#59dfd6','#acd6ed','#f1ffd6']]
 let v
 function start(level,menu){
  const rng=seed(3967+497*level),rows=[],speed=7.9+level*1.07,count=11+level*3
@@ -103,10 +103,27 @@ function horizon(theme,menu){
 function paint(){
  const menu=R.menu,t=R.time,theme=zones[R.level]
  const shake=v.stun*.23*sin(t*72)
- g.start(theme[0],theme[1],[.755,.24,.107])
- if(menu)g.view(.012,.02,.765,.36+.18*sin(t*.42),.21+sin(t*.8)*.02,6.72,4.49,true,338,theme[1],8,26)
- else g.view(v.x*.212+shake,2.51,.63+v.height*.177,-.018*v.lean,.513+v.boost*.039,9.6,10.26+v.boost*.45,true,438,theme[1],19,29)
+ g.start(theme[0],theme[1],[.805,.25,.128])
+ if(menu)g.view(.012,.02,.765,.36+.18*sin(t*.42),.21+sin(t*.8)*.02,6.78,4.23,true,372,theme[1],9.6,33,[-.62,-.727,.922])
+ else g.view(v.x*.212+shake,2.51,.63+v.height*.177,-.018*v.lean,.513+v.boost*.039,9.6,10.26+v.boost*.45,true,438,theme[1],21,33,[-.52,-.804,.81])
  horizon(theme,menu)
+ // The aerial post crosses the valley behind the playable corridor.
+ const span=menu?10.4:26.7
+ for(let u of [-1,1]){
+   const height=menu?3.53:6.43
+   g.bar(-23,span+.095*u,height+1.7,23,span+.095*u,height-1.7,.036,'#26505e')
+ }
+ for(let i=0;i<4;i++){
+   const x=((t*.65+i*10.5+18.62)%42)-21
+   const z=(menu?3.53:6.43)-x*.073913
+   g.group(x,span,z,0,.038*sin(t+i),.02*sin(i+.6*t),menu?1:1.42,()=>{
+    g.bar(0,0,0,0,0,-.42,.056,'#1e3944')
+    g.shape('tile',0,0,-.7,1.15,.765,.829,i%2?'#0b7481':'#da3826')
+    g.shape('pad',0,-.007,-.591,1.18,.803,.307,'#173d53')
+    g.shape('tile',0,0,-.299,1.257,.914,.104,'#fff9cd')
+    for(let j of [-1,1])g.shape('box',j*.445,-.414,-.591,.071,.042,.305,'#fffadc')
+   })
+ }
  g.shape('box',0,15,-.49,79,56,.972,theme[2])
  for(let j=-1;j<=1;j+=2){
    const start=floor(v.position/3.76)
@@ -116,7 +133,7 @@ function paint(){
      g.shade(x+.47,q,.014,3.57*k,2.38*k,.31,'#377eaa',-.43)
      g.at('fir',x,q,0,k,.142*i)
      if(i%3===0){g.at('cabin',7.78*j,q+1,-.05,1.275,-j*1.03);g.at('fir',9.5*j,q-2,0,1.53)}
-     if(a<8)g.shape('tile',j*3.705,q,.101,.245,3.765,.222,i%2?'#ff7245':'#357bb7')
+     if(a<8)g.shape('tile',j*3.705,q,.101,.245,3.765,.222,i%4<2?'#df4a2c':'#146677')
      if(a<7)g.shape('ball',j*4.672,q-.47,-.165,1.772,3.33*k,1.08,'#effaff')
    }
  }
@@ -125,8 +142,24 @@ function paint(){
    for(let i=0;i<3;i++)g.at('snowtoken',1.182+.237*i,1.36+i*.82,.66+.259*i+.079*sin(t*3+i),.731-i*.08,t*1.32+.7*i)
    g.shade(0,0,.02,3.266,1.677,.54)
    for(let j of [-1,1])for(let i=0;i<4;i++)g.shape('drop',j*(1.27+.112*i+.063*sin(t*3+i)),-.7+i*.55,.178+i*.053+.051*sin(t*4+i),.078+i*.017,.099,.139,'#fffdf2',i*2,t*i,0,.91,1)
-   character(0,0,.086+.024*sin(4*t),1.476,.458,-.098,0,true)
+   character(0,0,.074+.042*sin(4*t),1.474,.392+.099*sin(.82*t),-.122,.12,true)
+   g.shape('pad',-.031,-.183,.009,6.42,.253,.016,'#91bdca',.455,0,0,.347,1)
+   for(let j=0;j<24;j++){
+    const r=.013+(j%4)*.012,bj=j*1.991,x=2.883*sin(bj)+.17*sin(t+bj)
+    if(Math.abs(x)<1.19)continue
+    g.shape('drop',x,cos(7*j)+.23,3.42-(j*.813+.47*t)%3.31,r,r,r,'#fffefd',0,0,0,.89,1)
+   }
  }else{
+   for(let i=-1;i<5;i++){
+    const base=i*7.5-v.position%7.5
+    for(const d of [-1,1]){
+     const x=d*3.45,y=base+d*.362
+     g.shape('box',x,y,.018,.341,.077,.012,'#5599b8',.353*d,0,0,.562,1)
+     if(i%2===0)continue
+     g.bar(x+d*.501,y,0,x+d*.501,y,1.38,.051,'#215c69')
+     g.shape('pad',x+d*.799,y,1.215,.551,.043,.379,'#e7432a')
+    }
+   }
    for(let j=0;j<2;j++)g.shape('box',j===0?-1.16:1.16,11,.003,.021,34,.004,'#9ad4eb')
    for(const r of v.rows){
     const y=r.y-v.position,x=r.lane*2.32
@@ -157,8 +190,115 @@ function readout(){
 }
 function hud(){
  let {rect,txt}=ui
- for(let i=0;i<3;i++)rect(18+i*22,90,17,8,4,i<v.life?'#ff694a':'#697790','#ffffff',1.5)
+ for(let i=0;i<3;i++){
+   const x=29+24*i
+   rect(x-10,86,20,14,2,i<v.life?'#da3521':'#91a7af','#fff9de',1.4)
+   ui.line([x-9,87,x,94,x+9,87],'#fff5df',1.3)
+ }
+ if(v.boost>.18){
+  for(let j of [-1,1])for(let i=0;i<8;i++){
+    let f=(i*.361+R.time*1.45)%1
+    ui.line([195+j*(139+f*61),282+f*336,195+j*(151+f*61),310+f*336],'#ffffffe4',1+i%3)
+  }
+ }
  if(R.pressed){let x=clamp(R.pressed.x,28,362);rect(35,644,320,4,2,'rgba(12,39,59,.32)');ui.dot(clamp(x,35,355),646,8,'#fff9e3','#192f48',2)}
 }
-return {meta,start,step,control,paint,read:()=>v,readout,hud}
+
+function direction(P){
+ const {c,rect,dot,star,text,line,path,gradient,pose,ring,slash,spark,arrows,gains,pick,mono,hei,held}=P
+ const fg='#123c46',hot='#c73923',small='#37606a',frost='#fbf3dc',wave='#0a6a75'
+ function post(x,y,k){
+  pose(x,y,-.25,k,()=>{
+   dot(0,0,32,frost,hot,2);ring(0,0,26,hot,1)
+   line([-21,7,-8,-12,-3,-6,2,-17,17,7,-21,7],null,1,hot)
+   path([-10,-7,-8,-12,-3,-6,2,-17,8,-8,4,-10,1,-5,0,-9,-4,-3],frost)
+   dot(15,-9,3,hot);text('雪 山 邮 局',0,14,7,hot,850,'center',33)
+   for(let i=0;i<3;i++)path([-34,-12+i*9,[-50,-17+i*9,-55,-4+i*9,-73,-9+i*9]],null,hot,1.5,false)
+  })
+ }
+ function mail(x,y,k,flap=true){
+  pose(x,y,-.087,k,()=>{
+   rect(-16,-11,32,22,1,frost,fg,1.6)
+   if(flap)path([-15,-10,0,-22,15,-10],hot,fg,1.5)
+   path([-15,-10,0,1,15,-10],null,fg,1.5,false)
+   line([-14,10,-4,-2],fg,1);line([14,10,4,-2],fg,1)
+   dot(0,0,3.5,hot)
+  })
+ }
+ function edge(x,y,n){
+  for(let i=0;i<n;i++)slash(x+i*17,y,14,7,i%2?hot:wave,4.5)
+ }
+ function title(k){
+   rect(-1200,-850,2790,1066,0,gradient(-45,259,'#f7efdf','#edefc900'))
+   pose(195,95,-.064,1,()=>{
+    c.transform(1,0,-.124,1,0,0)
+    text(meta.name,0,5,59,fg,950,'center',320,hei,fg,7)
+    text(meta.name,0,0,59,hot,950,'center',320,hei,frost,6)
+    text(meta.name,0,-1,59,hot,950,'center',320,hei,hot,1.85)
+    for(let i=0;i<3;i++)slash(-144-9*i,-25+10*i,19+i*6,4,fg,2)
+    for(let i=0;i<3;i++)slash(132-2*i,6+9*i,36-i*7,4,hot,2)
+    slash(-118,40,236,28,fg)
+    text('企 鹅 邮 差   ·   单 板 速 递',0,55,14,frost,830)
+   })
+   for(let j=0;j<4;j++){
+    const x=[34,82,352,307][j],y=[214,252,226,176][j]
+    spark(x,y,6-(j%2)*2,10-(j%2)*4,'#fffef7')
+   }
+   rect(-800,487,2000,1200,0,gradient(487,177,'#fff6c600','#e3d8b9'))
+   pose(195,619,-.017,1,()=>{
+    rect(-174,-107,349,229,2,'#1750613d')
+    rect(-176,-111,350,228,1,frost,fg,1.5)
+    edge(-169,-105,20);edge(-169,104,20)
+    text(meta.how,-144,-72,16,fg,760,'left',246)
+    post(130,-65,.92)
+    line([-146,-47,71,-47],fg,1)
+    text(k.num+' / '+k.of,-55,-17,15,hot,770,'right',79,mono)
+    text(k.title,-28,-19,21,fg,860,'left',135)
+    if(k.stars)gains(0,6,7,hot)
+    else for(let j=0;j<5;j++)slash(-42+j*17,1,14,4,j===+k.num-1?hot:'#d4c9af',3)
+    text(meta.star,0,86,12,small,650,'center',298)
+   })
+   arrows(594,j=>{path([-8*j,-10,7*j,0,-8*j,10],fg)})
+   pick(53)
+ }
+ function knob(x,y,h){
+  rect(x-19,y-19,38,38,19,h?hot:fg,frost,1.5)
+  return frost
+ }
+ function press(w,h,t,big,id,down){
+   const a=w/2,b=h/2,begin=id==='start'
+   slash(-a,-b+3,w,h,big?fg:'#b6b29b',13)
+   slash(-a,-b,w,h,big?down?fg:hot:frost,13,begin?null:fg,1.4)
+   if(begin)mail(-85,1,.72,false)
+   text(begin?'出 发 送 信':t,begin?5:0,0,big?21:15,big?frost:fg,810,'center',w-28)
+   if(begin)for(let i=0;i<2;i++)line([73+i*10,-7,79+i*10,0,71+i*10,7],frost,2.5)
+ }
+ function hud(d,q){
+   slash(57,20,276,46,frost,10,fg,1.4)
+   text(d.left,80,40,16,fg,810,'left',117)
+   text(d.right,307,40,15,hot,750,'right',102)
+   rect(72,56,241,4,1,'#cfdbd1')
+   if(q>0)rect(72,56,q*241,4,0,hot)
+   for(let i=0;i<6;i++)rect(70+i*48,54,2,7,0,fg)
+   slash(23,675,344,43,fg,12)
+   text(d.tip,195,697,17,frost,850,'center',299)
+   slash(54,718,282,27,frost,8)
+   text(d.note,195,732,13,fg,700,'center',260)
+ }
+ function sheet(k,title,paused,win){
+   rect(34,160,324,432,1,'#1f334e51')
+   rect(33,153,324,432,1,frost,fg,1.5)
+   edge(44,163,18);edge(44,569,18)
+   post(317,207,.76)
+   text('邮 路   '+k.num+'    /    '+k.title,65,204,14,fg,830,'left',172)
+   line([63,220,246,220],fg,1.2)
+   pose(195,257,-.046,1,()=>text(title,0,0,31,hot,880))
+   if(!paused)mail(194,144,1.07)
+ }
+ function mark(i,on){star(0,0,18,on,fg)}
+ return {title,hud,knob,press,sheet,mark,fg,hot,small,bubble:fg,r:2,rest:'邮差休息站',win:'准时送达！',fail:'再试一趟',final:'全线送达！'}
+
+
+}
+return {meta,direction,start,step,control,paint,read:()=>v,readout,hud}
 })

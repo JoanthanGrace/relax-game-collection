@@ -98,33 +98,50 @@ function step(dt){
 }
 function paint(){
  const n=s.n,mid=(n-1)*.5,t=R.time,menu=R.menu,angle=menu?-.28+.21*sin(.59*t):0
- g.start('#121437','#4d347c',[.812,-1.21,.045])
- g.view(0,0,0,angle,menu?.898:1.157,22,menu?8.423:n+1.24,false,menu?345:374,'#3a2465',61,57,[-.61,-.45,1.23])
+ g.start('#030f21','#12344e',[.812,-1.21,.045])
+ g.view(0,0,0,angle,menu?.986:1.157,22,menu?8.66:n+1.24,false,menu?352:374,'#155582',61,57,[-.61,-.45,1.23])
  for(let j=0;j<46;j++){
   const w=.035+.025*cos(t+j)
   g.shape('drop',((j*1523)%312)/32-5,((j*3137)%613)/27-10.3,-1.23,w,w,w,j%3?'#ffffff':'#66caff',0,0,0,.87,1)
  }
- g.at('ringPlanet',n*(menu?.337:.536),mid+2.73,-.861,(menu?.963:.734)+.113*cos(t*.34),-.66,.85,.321,'#cf789b')
- g.at('moonRocket',-n*.404+.16*sin(t),-mid-1.53,-.311,.621,-.644,-.863)
+ g.at('ringPlanet',n*(menu?.278:.536),mid+(menu?2.66:2.73),-.861,(menu?.935:.734)+.113*cos(t*.34),-.66,.85,.321,'#f0723f')
+ const px=-3.38+.115*sin(t),py=-3.8+.055*cos(.99*t)
+ if(menu)g.at('moonRocket',px*cos(angle)-py*sin(angle),px*sin(angle)+py*cos(angle),-.21,.756,angle-.753,-.863)
+ else g.at('moonRocket',-n*.449+.16*sin(t),-mid-1.51,-.21,.536,-.644,-.863)
+ if(menu){
+   for(let i=0;i<42;i++){
+    const a=i*PI/21+t*.052,w=.026+i%7*.003
+    g.shape('drop',4.53*cos(a),4.53*sin(a),-1.39,w,w,w,i%7?'#64ffff':'#ffe2a1',0,0,0,.947,1)
+   }
+ }
+ for(let i=0;i<7;i++){
+   const a=t*.29+.031*i-.217,r=.079-.009*i,n0=n*.973
+   g.shape('ball',n0*cos(a),n0*sin(a),-.586,r,r,r,i%2?'#acfff9':'#fffacf',0,0,0,1,1)
+ }
+ 
  g.group(0,0,0,0,s.rx,s.ry,1,()=>{
-   g.shape('tile',0,0,-.388,n+.48,n+.48,.621,'#201d52')
-   g.shape('tile',0,0,-.263,n+.461,n+.461,.265,'#765dca')
-   g.shape('tile',0,0,-.156,n+.227,n+.227,.159,'#1d234d')
+   g.shape('tile',0,0,-.388,n+.48,n+.48,.621,'#142b41')
+   g.shape('tile',0,0,-.263,n+.461,n+.461,.265,'#d8ab66')
+   g.shape('tile',0,0,-.156,n+.227,n+.227,.159,'#102a37')
    for(const a of [-1,1]){
-     g.shape('pad',a*(mid+.596),0,.063,.185,n+.428,.289,'#a4a1ff')
-     g.shape('pad',0,a*(mid+.596),.063,n+.073,.185,.289,'#c6a7fa')
-     g.shape('pad',0,a*(mid+.595),.214,n*.491,.073,.041,'#8ffff4',0,0,0,1,1)
+     g.shape('pad',a*(mid+.596),0,.063,.185,n+.428,.289,'#77b3b0')
+     g.shape('pad',0,a*(mid+.596),.063,n+.073,.185,.289,'#f9ce88')
+     g.shape('pad',0,a*(mid+.595),.214,n*.491,.073,.041,'#cefbf1',0,0,0,1,1)
+   }
+   for(let a of [-1,1])for(let b of [-1,1]){
+    g.shape('drum',(mid+.583)*a,(mid+.58)*b,.204,.22,.22,.063,'#e49534')
+    g.shape('pad',(mid+.583)*a,(mid+.58)*b,.237,.126,.03,.014,'#96571a',.752)
    }
    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
      const x=i-mid,y=mid-j,v=s.B[j][i]
-     g.at('hexFloor',x,y,-.01,1,0,0,0,(i+j)%2?'#364777':'#445782')
+     g.at('hexFloor',x,y,-.01,1,0,0,0,(i+j)%2?'#1d4655':'#295764')
      if(v==='#')g.at('meteor',x,y,0)
      else if(v==='E'){
        g.at('portal',x,y,0,1,t*.372,0,0,s.mask===7?'#63ff9d':'#33e8df')
        g.shape('rim',x,y,.14+.067*sin(t*4),.837,.837,.88,'#8effee',t*.61,0,0,.78,1)
      }else if(/[0-2]/.test(v)&&!(s.mask&1<<Number(v))){
        g.shade(x,y,.026,.82,.82,.48,'#25203f')
-       g.at('starGem',x,y,.228+.063*sin(t*3+i+j),1,.285*sin(t*1.91+j),.111,0)
+       g.shade(x,y,.049,.906,.906,.249+.131*sin(t*2+j+i),'#ffc96b');g.at('starGem',x,y,.228+.063*sin(t*3+i+j),1,.285*sin(t*1.91+j),.111,0)
      }
    }
    for(const q of s.trail)g.shape('drop',q.x-mid,mid-q.y,.247,.205,.205,.205,'#54e9fa',0,0,0,q.d*2.76,1)
@@ -136,22 +153,102 @@ function paint(){
 function readout(){const count=(s.mask&1)+(s.mask>>1&1)+(s.mask>>2&1)
  return {left:'星星  '+count+' / 3',right:s.turns.length+' 步',progress:count/3,noBar:true}
 }
-function hud(){
- const {rect,txt,line,ink,paper}=ui
- rect(57,91,276,67,21,'rgba(15,18,49,.92)','#6b70ae',1.1)
- txt(s.mask===7?'星门已开启，驶入绿色圆环':'收齐三颗星，滚进星门',195,114,17,paper,'center',800)
- txt('最短 '+s.par+' 步   ·   滑动或点下方箭头',195,141,13,'#d3c5ed','center',600)
- for(const [i,d] of [2,3,1,0].entries()){
-   const x=70+i*83,y=630
-   rect(x-36,y-26,72,54,17,'#1a173f')
-   rect(x-36,y-31,72,54,17,s.hint===d?'#80ffe5':s.rolling&&s.rolling.d===d?'#ffc844':'#f0e8ff',ink,2.1)
-   const a=dx[d],b=dy[d]
-   line([x-10*a,y-4-10*b,x+10*a,y-4+10*b],ink,3)
-   line([x+8*b,y-4-8*a,x+10*a,y-4+10*b,x-8*b,y-4+8*a],ink,3)
+
+
+function direction(P){
+ const {c,rect,dot,star,text,line,path,pose,ring,chamfer,spark,arrows,pick,mono,hei,song}=P
+ const fg='#fbf4d7',hot='#f2c27d',deep='#031928',small='#9bc6cc',mint='#8deeda',az='#114754'
+ function dial(x,y,k,r0=0,n=48){
+  ring(x,y,k,small,.72,r0,Math.PI*2)
+  for(let i=0;i<n;i++){
+    const r=i*Math.PI*2/n+r0,w=cos(r),h=sin(r),part=i%(n/4)===0?12:i%3===0?8:3
+    line([x+w*k,y+h*k,x+w*(k-part),y+h*(k-part)],i%3?'#6c9d9f86':hot,i%3?1:1.35)
+  }
  }
- rect(29,682,128,47,15,'#262951','#a5a2de');rect(235,682,126,47,15,'#262951','#a5a2de')
- txt('撤销一步',93,706,14,paper);txt('重置星盘',298,706,14,paper)
- if(s.tips)txt('提示 '+s.tips,195,705,12,'#cfbfed')
+ function jewel(x,y,r,col){
+  path([x-r,y,x,y-r*.76,x+r,y,x,y+r*.76],col)
+ }
+ function trails(x,y,w){
+  for(let d of [-1,1]){
+    line([x+10*d,y,x+w*d,y],small,1)
+    dot(x+(w+4)*d,y,1.34,hot)
+  }
+  jewel(x,y,6,hot)
+ }
+ function title(k){
+  dial(195,341,210,.184,96)
+  ring(195,341,216,small,.5,.36,1.33)
+  ring(195,341,216,small,.5,3.553,1.57)
+  for(let i=0;i<3;i++)spark([57,330,53][i],[222,477,473][i],3.9,8.57,fg)
+  spark(195,36,6,14,hot)
+  ring(195,36,10,hot,.86);ring(195,36,15,hot,.5)
+  for(let j of [-1,1]){
+   line([195+j*26,36,195+j*86,36],'#94bcc4',.92)
+   jewel(195+j*92,36,3,hot)
+  }
+  text(meta.name,195,88,48,fg,830,'center',303,song)
+  rect(84,122,222,30,14,deep)
+  text('收 齐 三 颗 星   ·   开 启 星 门',195,137,13,hot,610,'center',206,song)
+  text(meta.how,195,515,15,fg,650,'center',306,hei,deep,5)
+  arrows(585,d=>{
+   path([-4*d,-10,8*d,0,-4*d,10,-1*d,0],hot)
+   ring(0,0,18,small,.86)
+  })
+  text(k.title,195,581,24,fg,780,'center',182,song)
+  if(k.stars)for(let i=0;i<3;i++)spark(171+i*24,609,7,9,i<k.stars?hot:az)
+  else text('星 图   '+k.num+' / '+k.of,195,611,13,small,680,'center',203)
+  pick(54)
+  text(meta.star,195,711,13,small,620,'center',309)
+  trails(195,740,98)
+ }
+ function knob(x,y,h){
+  dot(x,y,19,h?mint:deep,hot,1)
+  return h?deep:fg
+ }
+ function press(w,h,t,big,id,down){
+  const x=-w/2,y=-h/2,k=id==='start'
+  chamfer(x,y,w,h,big?down?fg:hot:az,big?14:8,big?hot:small,1)
+  if(big){
+   chamfer(x+3,y+3,w-6,h-6,null,12,deep,1)
+   for(let d of [-1,1])spark(d*(w/2-32),0,5,9,deep)
+  }
+  text(k?'启 航':t,0,1,big?22:15,big?deep:fg,840,'center',w-30,song)
+ }
+ function hud(d,q){
+   chamfer(69,21,252,48,deep,11,small,1)
+   text(d.left,81,45,15,fg,700,'left',87)
+   for(let i=0;i<3;i++)spark(172+i*22,45,8,11,i<Math.round(q*3)?hot:'#365865')
+   text(d.right,306,45,17,mint,820,'right',77)
+   text(s.mask===7?'星门已开启，驶入绿色圆环':'收齐三颗星，滚进星门',195,107,19,fg,780,'center',300,song,deep,5)
+   text('最短 '+s.par+' 步   ·   滑动或点下方箭头',195,138,14,mint,600,'center',309,hei,deep,4)
+   for(const [i,j]of [2,3,1,0].entries()){
+    const x=70+i*83,y=628,t=s.hint===j,r=s.rolling&&s.rolling.d===j
+    const col=r||t?deep:fg,edge=r?hot:t?mint:small,a=dx[j],b=dy[j]
+    chamfer(x-34,y-29,68,58,t?mint:r?hot:deep,10,edge,1.2)
+    for(let k of [-1,1])dot(x+k*26,y,1.2,col)
+    line([x-11*a,y-11*b,x+11*a,y+11*b],col,2.5)
+    line([x+8*b,y-8*a,x+11*a,y+11*b,x-8*b,y+8*a],col,2.5)
+   }
+   for(let [x,label]of [[91,'撤销一步'],[298,'重置星盘']]){
+     chamfer(x-61,682,122,46,deep,10,small,.9)
+     text(label,x,706,15,fg,630)
+   }
+   if(s.tips)text('提示 '+s.tips,195,704,13,mint,620,'center',72)
+   else spark(195,706,5,10,hot)
+ }
+ function sheet(k,title,paused){
+   chamfer(29,145,332,444,deep,27,small,1)
+   chamfer(35,151,320,432,null,24,hot,.8)
+   dial(195,151,36,.19,36)
+   dot(195,151,23,deep,hot,.7);spark(195,151,9,18,hot)
+   text('星图 '+k.num+'   ·   '+k.title,195,207,15,small,620)
+   text(title,195,257,34,fg,830,'center',285,song)
+   for(let i=0;i<4;i++)spark([63,309,285,83][i],[237,316,231,282][i],3,5,hot)
+ }
+ function mark(i,on){spark(0,0,i===1?19:14,i===1?24:18,on?hot:az);spark(0,0,5,10,on?fg:az)}
+ return {title,hud,knob,press,sheet,mark,fg,hot,small,ser:true,bubble:deep,r:7,rest:'星轨暂停',win:'星门穿越',fail:'再试一次',final:'星图已点亮'}
+
+
 }
-return {meta,step,start,paint,control,hint,readout,hud,read:()=>s}
+return {meta,direction,step,start,paint,control,hint,readout,read:()=>s}
 })

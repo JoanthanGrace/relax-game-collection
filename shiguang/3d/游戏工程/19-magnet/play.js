@@ -110,20 +110,48 @@ function magnet(x,y,z,tint,k,roll){
 }
 function paint(){
  const t=R.time,menu=R.menu
- g.start('#17304d','#306e85',[-1,-1,.1])
- if(menu)g.view(0,0,1.45,.227*sin(t*.71),.65,20,8.49,false,361)
+ g.start('#431f3d','#9b4233',[-1,-1,.1])
+ if(menu)g.view(0,0,1.45,.164*sin(t*.71),.562,20,8.66,false,341)
  else g.view(0,0,ey,0,angle,21,span,false,mid)
  for(let i=0;i<11;i++){
-   const col=i%2?'#316677':'#255868'
+   const col=i%2?'#7a3738':'#492d40'
    g.shape('box',0,(i-5)*2.17,-1,40,1.727,.174,col,-.22)
-   for(const j of [-1,1])g.shape('drum',j*(4.383+.372*sin(5*i)),(i-5)*2.169,-.544,1.31,1.31,.243,'#4c8b97',t*.251)
+   for(const j of [-1,1])g.shape('drum',j*(4.383+.372*sin(5*i)),(i-5)*2.169,-.544,1.31,1.31,.243,'#e96736',t*.251)
+ }
+ // Flywheels are behind the tray, clear of all touch targets.
+ for(let j=0;j<4;j++){
+   const side=j%2?1:-1
+   const x=(menu?4.29:3.89)*side,y=menu?j<2?3.1:-3:j<2?5.41:-5.67
+   const z=menu?-.341:-.504
+   g.group(x,y,z,side*(t*.426+j),0,0,menu?1.11:.894,()=>{
+    for(let i=0;i<6;i++)g.shape('box',0,0,0,.273,2.525,.116,'#cf5e38',i*PI/6)
+    g.shape('drum',0,0,.08,2.08,2.08,.299,'#f68742')
+    g.shape('drum',0,0,.271,1.594,1.594,.143,'#633847')
+    g.shape('drum',0,0,.37,.615,.615,.12,'#ec9b4c')
+    g.shape('box',0,0,.46,.474,.09,.069,'#64393d')
+   })
  }
  g.at('belt',0,0,menu?-1.092:0)
  if(menu){
-   g.at('supervisor',-1.163,.585,1.754+.1*sin(t*2.7),2.183,.032,-.243,-.113+.082*sin(t))
+   g.group(-1.226,.585,1.797+.1*sin(t*2.7),.109,-.208,-.08+.082*sin(t),2.045,()=>{
+    g.at('supervisor',0,0,0)
+    for(let d of [-1,1]){
+     let hand= d<0?-.142+.15*sin(5.36*t):-.68
+     g.bar(d*.291,0,-.65,d*.691,-.161,-.83,.154,'#162139')
+     g.shape('ball',d*.696,-.151,-.84,.279,.284,.302,'#ff9932')
+     g.bar(d*.69,-.161,-.811,d*.92,-.456,hand,.141,'#163852')
+     g.shape('ball',d*.92,-.456,hand,.393,.363,.388,'#ef6032')
+     g.bar(d*.237,0,-.926,d*.267,-.002,-1.285,.149,'#162139')
+     g.shape('tile',d*.26,-.066,-1.245,.396,.515,.196,'#e55c2e')
+    }
+   })
    g.shade(-1.003,.52,-.92,4,3,.48)
-   magnet(1.33,-.298,3.534+.114*sin(t*2.81),'#f85065',1.631,-.18)
-   for(let i=0;i<3;i++)g.at(parts[i],1.322+.117*sin(4*t+i),-.48-.262*i,1.447-.551*i+.065*sin(t*4.77+i),1.329,t*.956,-.217*i,0,tones[i])
+   magnet(1.758,-.341,3.51+.15*sin(t*2.81),'#f73143',1.597,-.18)
+   for(let u of [-1,1])for(let j=0;j<4;j++){
+    let a=(t*.793+.21*j)%1,h=1.13+a*1.15,d=.143-a*.076
+    g.shape('drop',1.72+u*(.467+sin(a*5)*.072),-.778,h,d,d,d,'#fff098',0,0,0,.871,1)
+   }
+   for(let i=0;i<3;i++)g.at(parts[i],1.761+.117*sin(4*t+i),-.48-.262*i,1.447-.551*i+.065*sin(t*4.77+i),1.329,t*.956,-.217*i,0,tones[i])
    for(let i=0;i<5;i++)g.at(parts[i%3],(i-2)*1.315,-1.48-.43*cos(i),-.985,1.122,t*.23+1.08*i,0,0,tones[i%3])
    return
  }
@@ -137,6 +165,7 @@ function paint(){
    g.at('bin',b.x,b.y,.134,1,0,0,0,tones[b.id])
    g.at(parts[b.id],b.x,b.y,.22,over?1.194:1,0,0,0,tones[b.id])
    if(hot||b.glow>0){
+    g.shade(b.x,b.y,.251,2.143,1.817,.33+.14*sin(t*7),tones[b.id])
     g.shape('rim',b.x,b.y,.231,1.31+.17*sin(t*9),.994+.162*sin(t*9),1,'#fffdbf',0,0,0,.989,1)
     for(const i of [-1,1])g.shape('pad',b.x+i*.946,b.y,.334,.079,1.263,.152,'#fffba6',0,0,0,1,1)
    }
@@ -161,9 +190,95 @@ function hud(){
  if(s.active&&s.type>=0){
    const b=s.bins[s.type],pt=world(b.x,b.y,.2)
    ui.txt('放这里',pt[0],pt[1]+47,14,'#ffffdf','center',850,94,ui.ink,4)
- }else if(R.elapsed<2.4){
-   ui.rect(98,96,194,29,15,'#143349');ui.txt('同色同形，一次吸多个',195,111,13,ui.paper)
  }
 }
-return {meta,start,control,step,paint,readout,hud,read:()=>s}
+
+function direction(P){
+ const {rect,dot,star,text,line,path,pose,ring,chamfer,arrows,pick,mono,hei,str}=P
+ const fg='#2d1e2a',hot='#c53117',small='#604442',cream='#ffefcb',gold='#ffbf26',aqua='#64ffe0',coal='#162437'
+ function screw(x,y){
+  dot(x,y,5,fg);dot(x,y-1,4,'#e0d2b8')
+  line([x-1.7,y+.8,x+1.7,y-2.9],small,1.3)
+ }
+ function grille(x,y,n){
+  for(let i=0;i<n;i++){rect(x+i*7,y+1,3.7,15,2,'#ffd4a1');rect(x+i*7,y,4,15,2,fg)}
+ }
+ function plate(x,y,w,h,col){
+  rect(x,y+5,w,h,15,fg,fg,2);rect(x,y,w,h,15,col,fg,2)
+  line([x+13,y+3,x+w-13,y+3],'#ffffffa8',1.9)
+  for(const a of [x+14,x+w-14])for(const b of [y+14,y+h-14])screw(a,b)
+ }
+ function bolt(x,y,k){
+  pose(x,y,-.07,k,()=>{
+   path([0,-15,11,-15,3,-2,9,-2,-9,16,-4,3,-11,3],gold,fg,1.2)
+  })
+ }
+ function title(k){
+   plate(52,16,286,139,'#e94a27')
+   rect(68,29,254,113,20,'#fbac2d',fg,2)
+   for(let i=0;i<14;i++)dot(83+i*17.15,41,3,i%2?cream:hot)
+   for(let i=0;i<14;i++)dot(83+i*17.15,130,3,i%2?hot:cream)
+   text(meta.name,195,90,40,fg,900,'center',240,hei,fg,7)
+   text(meta.name,195,85,40,cream,900,'center',240,hei,fg,5)
+   text(meta.name,195,84,40,cream,900,'center',240,hei,cream,1)
+   bolt(31,115,1.28);bolt(359,116,1.28)
+   plate(14,501,362,233,'#ffe2a0')
+   rect(43,516,304,35,9,coal)
+   text(meta.how,195,534,16,cream,750,'center',282)
+   rect(97,562,196,55,7,fg);rect(99,565,192,50,6,coal)
+   text(k.title,195,582,21,aqua,830)
+   if(k.stars){
+    for(let i=0;i<3;i++)star(174+i*21,604,7,i<k.stars,fg)
+   }else text('班 次  '+k.num+'  /  '+k.of,195,604,12,cream,700,'center',170,mono)
+   arrows(588,(j,h)=>{
+    dot(0,3,23,fg);dot(0,0,22,h?'#e88720':gold,fg,2)
+    path([-6*j,-9,8*j,0,-6*j,9],fg)
+   })
+   pick(52)
+   grille(35,699,5);grille(324,699,5)
+   text(meta.star,195,709,12,small,650,'center',242)
+ }
+ function knob(x,y,h){
+   dot(x,y+2,20,fg);dot(x,y,19,h?gold:cream,fg,2);return fg
+ }
+ function press(w,h,t,big,id,down){
+  const a=w/2,b=h/2,bg=big?hot:gold
+  rect(-a,-b+4,w,h,15,fg,fg,2)
+  rect(-a,-b,w,h,15,bg,fg,2)
+  line([18-a,4-b,a-18,4-b],'#ffeca998',2.3)
+  if(big)for(let i of [-1,1])bolt(i*(a-30),0,.71)
+  text(id==='start'?'开动磁铁':t,0,2,big?22:15,big?cream:fg,870)
+ }
+ function hud(d,q){
+  rect(10,13,370,64,16,'#ffc13e',fg,2.6)
+  rect(67,20,255,36,5,coal)
+  text(d.left,78,39,16,aqua,750,'left',138)
+  text(d.right,309,39,16,s.limit-R.elapsed<5?'#ff9166':cream,730,'right',97)
+  for(let i=0;i<s.n;i++)rect(68+i*255/s.n,59,255/s.n-3,10,2,i/s.n<q?'#18b48d':'#ac6420',fg,1)
+  for(let j of [-1,1]){
+   for(let i=0;i<5;i++)dot(195+j*(99+i*14),117,3.45,(i<s.holds.length||s.remaining===0)?gold:small,fg,1.3)
+  }
+  rect(106,98,178,36,6,coal,gold,1.4)
+  text(s.type<0?'按形状分拣':names[s.type]+'  ×  '+s.holds.length,195,116,16,s.type<0?cream:aqua,820)
+  plate(16,664,358,82,'#ffe3ac')
+  text(d.tip,195,690,17,fg,850,'center',312)
+  text(d.note,195,720,14,small,710,'center',288)
+ }
+ function sheet(k,title,paused,win){
+  plate(29,147,332,436,'#ffe6af')
+  grille(59,178,7);grille(287,178,7)
+  rect(117,169,156,34,6,coal,fg,1.3)
+  text(k.num+' / '+k.title,195,187,14,aqua,750,'center',150)
+  text(title,195,251,31,hot,860,'center',273,hei,hot,1)
+  if(paused||!win)for(let d of [-1,1])bolt(195+d*126,251,.81)
+ }
+ function mark(i,on){
+  dot(0,0,22,fg);ring(0,0,19,gold,1.2)
+  star(0,0,16,on,fg)
+ }
+ return {title,hud,knob,press,sheet,mark,fg,hot,small,bubble:coal,r:4,rest:'暂停分拣',win:'全部归位！',fail:'再来一班',final:'全部交付！'}
+
+
+}
+return {meta,direction,start,control,step,paint,readout,hud,read:()=>s}
 })

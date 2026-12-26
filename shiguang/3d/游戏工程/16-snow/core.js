@@ -72,31 +72,84 @@ function star(x,y,r,on=true,outer=ink){
  line(a,outer,r>.1?max(1.2,r*.087):1,on?'#ffc944':'#bccbcb')
  if(on){line([x-r*.47,y-r*.16,x-r*.17,y-r*.2,x,y-r*.69],'#fff2ad',r*.135)}
 }
-function btn(x,y,w,h,title,bg=paper,col=ink,index='',big=false){
- let d=pressed&&pressed.key===index?3:0
- rect(x,y+4,w,h,16,ink);rect(x,y+d,w,h,16,bg,ink,2.2)
- if(title)txt(title,x+w/2,y+h/2+1+d,big?20:15,col,'center',850,w-20)
+// 2D overlay in the same 390 × 760 coordinate system as the gesture map.
+// Each game's stage owns its palette, symbols, framing, controls and paper.
+const song='"Songti SC","Songti TC","Noto Serif CJK SC",serif'
+const hei='"PingFang SC","Noto Sans CJK SC",sans-serif'
+const mono='"SF Mono","Menlo","Courier New",monospace'
+function text(s,x,y,size,col,w=700,align='center',width=350,font=hei,outline=null,b=1){
+ c.font=w+' '+size+'px '+font;c.textBaseline='middle';c.textAlign=align
+ const k=min(1,width/max(.01,c.measureText(String(s)).width));c.save();c.translate(x,y);c.scale(k,1)
+ if(outline){c.strokeStyle=outline;c.lineWidth=b;c.strokeText(String(s),0,0)}
+ c.fillStyle=col;c.fillText(String(s),0,0);c.restore()
 }
+function pose(x,y,a,k,fn){c.save();c.translate(x,y);if(a)c.rotate(a);if(k!==1)c.scale(k,k);fn();c.restore()}
+function path(arr,fill,col,width=1,closed=true){
+ c.beginPath();c.moveTo(arr[0],arr[1])
+ for(let i=2;i<arr.length;){
+  let a=arr[i++]
+  if(Array.isArray(a)){if(a.length===4)c.quadraticCurveTo(...a);else c.bezierCurveTo(...a)}
+  else c.lineTo(a,arr[i++])
+ }
+ if(closed)c.closePath()
+ if(fill){c.fillStyle=fill;c.fill()}
+ if(col){c.strokeStyle=col;c.lineWidth=width;c.stroke()}
+}
+function ring(x,y,r,ink,w=1,start=0,sweep=tau){
+ c.beginPath();c.arc(x,y,r,start,start+sweep);c.strokeStyle=ink;c.lineWidth=w;c.stroke()
+}
+function slash(x,y,w,h,bg,b=10,edge,width){
+ path([x+b,y,x+w,y,x+w-b,y+h,x,y+h],bg,edge,width)
+}
+function chamfer(x,y,w,h,bg,b=10,edge,width=1){
+ path([x+b,y,x+w-b,y,x+w,y+b,x+w,y+h-b,x+w-b,y+h,x+b,y+h,x,y+h-b,x,y+b],bg,edge,width)
+}
+function spark(x,y,w,h,col){
+ path([x,y-h,x+w*.21,y-h*.21,x+w,y,x+w*.21,y+h*.21,x,y+h,x-w*.21,y+h*.21,x-w,y,x-w*.21,y-h*.21],col)
+}
+const held=k=>pressed&&pressed.key===k
+const str=n=>String(n).padStart(2,'0')
 function smallButton(x,y,label,index){
- const sel=pressed&&pressed.key===index
- rect(x-20,y-20,40,40,15,sel?m.accent:glass,'rgba(255,255,252,.42)',1.3)
- const col=sel?ink:paper
- if(label==='pause'){rect(x-7,y-8,5,16,2,col);rect(x+2,y-8,5,16,2,col)}
+ const sel=held(index),col=face.knob(x,y,sel,label)
+ if(label==='pause'){rect(x-7,y-8,5,16,1,col);rect(x+2,y-8,5,16,1,col)}
  else if(label==='sound'){
    line([x-10,y-3,x-6,y-3,x-1,y-8,x-1,y+8,x-6,y+3,x-10,y+3],col,1.8,col)
-   if(record.sound){for(const r of [6,10]){c.beginPath();c.arc(x-1,y,r,-.87,.87);c.strokeStyle=col;c.lineWidth=2;c.stroke()}}
+   if(record.sound){for(const r of [6,10])ring(x-1,y,r,col,2,-.87,1.74)}
    else{line([x+4,y-4,x+10,y+4],col,2);line([x+4,y+4,x+10,y-4],col,2)}
  }else if(label==='back')line([x+3,y-7,x-4,y,x+3,y+7],col,3)
  else if(label==='reset'){
-   c.beginPath();c.arc(x,y,9,-1.84,3.35);c.strokeStyle=col;c.lineWidth=2.5;c.stroke()
+   ring(x,y,9,col,2.35,-1.84,5.19)
    line([x-6,y-5,x-6,y-10,x,y-12],col,1.8,col)
- }else if(label==='help')txt('?',x,y+2,21,col)
+ }else if(label==='help')text('?',x,y+.6,22,col,800,'center',22,mono)
 }
+function btn(x,y,w,h,title,bg=paper,col=ink,index='',big=false){
+ const down=held(index)
+ pose(x+w/2,y+h/2+(down?3:0),0,down?.972:1,()=>face.press(w,h,title,big,index,down))
+}
+function arrows(y,fn){
+ for(let j of [-1,1]){
+  const x=195+137*j
+  const hot=held(j<0?'prev':'next')
+  pose(x,y+(hot?2:0),0,hot?.91:1,()=>fn(j,hot))
+ }
+}
+function gains(x,y,r,paint,spacing=2.4){
+ const on=record.stars[level]||0
+ for(let i=0;i<3;i++)star(x+(i-1)*r*spacing,y,r,on>i,paint)
+}
+function pick(h){btn(41,658-h*.5,308,h,m.name,null,null,'start',true)}
+function option(tone,ornament){
+ return {num:str(level+1),of:str(m.levels.length),title:m.levels[level],best:record.best[level]||0,stars:record.stars[level]||0}
+}
+const design={c,rect,dot,star,text,line,gradient,path,pose,ring,slash,chamfer,spark,arrows,gains,pick,option,song,hei,mono,str,held}
+
+
 const ui={c,rect,dot,star,txt,line,btn,gradient,ink,paper,mint,amber,glass}
 const R={g,ui,tau,clamp,mix,seed,sound,say,buzz,burst,finish,bump,
  get menu(){return mode==='menu'},get mode(){return mode},get level(){return level},get time(){return t},get age(){return life},
  get elapsed(){return elapsed},get attempt(){return attempt},get pressed(){return pointer},get record(){return record}}
-game=make(R);m=game.meta;key='sg.blender.1.'+m.slug
+let face
+game=make(R);m=game.meta;face=game.direction(design);key='sg.blender.1.'+m.slug
 try{
  const val=host.get(key),a=typeof val==='string'?JSON.parse(val):val
  if(a&&typeof a==='object'){
@@ -202,72 +255,47 @@ function advance(dt){
  shake=max(0,shake-28*dt)
 }
 function title(){
- const w=m.name.length>5?41:47,small=m.theme==='night'
- const border=small?'#09162d':'#122d47'
+ face.title(option())
  if(host.exit)smallButton(36,34,'back','exit')
  smallButton(354,34,'sound','sound')
- const shade=small?'#e6f8fd':'#16304c'
- rect(133,25,124,26,13,m.accent,ink,1.6);txt(m.tag,195,38.5,12,ink,'center',850,115)
- txt(m.name,195,104,w,paper,'center',900,332,border,8)
- txt(m.name,195,100,w,paper,'center',900,332,border,5)
- const y=147,W=min(310,28+m.tagline.length*14.6)
- rect(195-W/2,y-15,W,31,16,'rgba(10,30,48,.86)')
- txt(m.tagline,195,y+1,14,'#ffffff','center',700,W-15)
- rect(18,510,354,220,28,glass,'rgba(255,255,255,.65)',1.5)
- txt(m.how,195,539,16,paper,'center',750,319)
- for(const [x,j]of [[59,-1],[331,1]]){
-   const down=pressed&&pressed.key===(j===1?'next':'prev')
-   rect(x-22,566,44,44,16,down?m.accent:'#3a5368',null)
-   line([x-j*3,581,x+j*4,588,x-j*3,595],down?ink:paper,3)
- }
- txt('第 '+(level+1)+' / '+m.levels.length+' 关     '+m.levels[level],195,579,16,m.accent,'center',750,210)
- if(record.stars[level]){for(let j=0;j<3;j++)star(172+j*23,602,9.4,j<record.stars[level],'#9a5e1e')}
- else txt('尚未挑战',195,603,12,'#c6dbed')
- btn(41,629,308,59,'开始挑战  ›',m.accent,ink,'start',true)
- txt(m.star,195,711,12,'#d0e1e9','center',600,302)
 }
 function board(){
  const data=game.readout()
- rect(11,12,368,65,22,glass,'rgba(255,255,255,.52)',1.4)
+ if(game.hud)game.hud()
+ face.hud(data,clamp(data.progress,0,1))
  smallButton(38,44,'pause','pause')
  smallButton(351,44,game.hint?'help':'reset',game.hint?'hint':'retry')
- txt(data.left,72,36,15,paper,'left',820,130)
- txt(data.right,318,36,15,m.accent,'right',820,106)
- const progress=clamp(data.progress,0,1)
- rect(73,55,244,6,3,'#405671');rect(73,55,244*progress,6,3,m.accent)
- if(game.hud)game.hud()
- if(!data.noBar){
-   rect(19,678,352,67,20,glass,'rgba(220,246,253,.45)',1.2)
-   txt(data.tip,195,700,16,paper,'center',800,323)
-   txt(data.note,195,725,12,m.accent,'center',670,323)
- }
  for(const q of floaters){
    const b=1-q.life/q.d,y=q.y-b*32,wide=min(284,25+q.v.toString().length*15)
    c.globalAlpha=clamp(q.life*4,.04,1)
-   rect(q.x-wide/2,y-17,wide,34,17,glass)
-   txt(q.v,q.x,y,14,q.hue,'center',780,wide-12);c.globalAlpha=1
+   rect(q.x-wide/2,y-16,wide,32,face.r,face.bubble||ink)
+   txt(q.v,q.x,y+1,14,q.hue,'center',780,wide-12);c.globalAlpha=1
  }
 }
 function panel(){
- const paused=mode==='pause',win=!paused&&result.win
- const title=paused?'休息一下':win?(level===m.levels.length-1?'顺利收官':'挑战成功'):'再试一次'
- rect(-1000,-1000,2390,2760,0,'rgba(4,15,34,.50)')
+ const paused=mode==='pause',win=!paused&&result.win,final=level===m.levels.length-1
+ const title=paused?face.rest:win?(final?face.final:face.win):face.fail
+ rect(-1000,-1000,2390,2760,0,face.veil||'#0e20398c')
  if(paused)smallButton(354,44,'sound','sound')
- rect(34,170,322,411,30,ink,ink,2);rect(34,164,322,410,30,paper,ink,2.2)
- rect(105,191,180,29,15,m.accent,ink,1.5)
- txt('第 '+(level+1)+' 关   '+m.levels[level],195,206,14,ink,'center',750,166)
- txt(title,195,259,31,ink,'center',900,250)
- if(win){
-   for(let i=0;i<3;i++)star(139+i*56,312+(i===1?-5:2),i===1?27:22,result.stars>i&&life>.13*i)
- }else txt(paused?m.how:result.message,195,316,16,ink,'center',800,282)
- txt(paused?m.goal:win?result.message:m.how,195,359,15,'#2d485b','center',700,273)
+ const {fg,hot,small,ser}=face
  const detail=paused?'本关用时 '+elapsed.toFixed(1)+' 秒':'本局 '+result.points+' 分   ·   本关最佳 '+(record.best[level]||0)+' 分'
- txt(detail,195,387,13,'#607783')
- btn(57,410,276,58,paused?'继续游戏':win?(level===m.levels.length-1?'再来一轮':'下一关  ›'):'重新挑战',m.accent,ink,paused?'resume':win?'go':'retry',true)
- btn(57,488,130,47,paused||win?'重玩本关':'返回选关','#dee9f2',ink,paused||win?'retry':'menu')
- btn(203,488,130,47,paused||win?'返回选关':host.exit?'回到大厅':level===m.levels.length-1?'试试第一关':'试试下一关','#dee9f2',ink,paused||win?'menu':host.exit?'exit':'go')
- txt(!kept?'当前设备未保存进度':win&&result.newBest?'刷新本关最高分':m.name,195,558,12,'#51657a')
+ const msg=paused?m.how:result.message,info=option()
+ face.sheet(info,title,paused,win)
+ if(win){
+  for(let i=0;i<3;i++){
+   let k=clamp((life-i*.1)*5.45,0,1),x=143+i*52,y=i===1?302:309
+   pose(x,y+(1-k)*10,0,.68+.32*k+.11*sin(k*PI),()=>face.mark(i,i<result.stars&&k>.1))
+  }
+ }else text(msg,195,311,17,fg,800,'center',271,ser?song:hei)
+ text(paused?m.goal:win?msg:m.how,195,355,15,fg,690,'center',285,ser?song:hei)
+ text(detail,195,384,13,small,570,'center',283)
+ btn(57,411,276,57,paused?'继续游戏':win?(final?'再来一轮':'下一关'):'重新挑战',null,null,paused?'resume':win?'go':'retry',true)
+ btn(57,488,130,47,paused||win?'重玩本关':'返回选关',null,null,paused||win?'retry':'menu')
+ btn(203,488,130,47,paused||win?'返回选关':host.exit?'回到大厅':final?'试试第一关':'试试下一关',null,null,paused||win?'menu':host.exit?'exit':'go')
+ text(!kept?'当前设备未保存进度':win&&result.newBest?'刷新本关最高分':m.name,195,557,12,small,610)
 }
+
+
 function draw(){
  if(closed)return
  game.paint()

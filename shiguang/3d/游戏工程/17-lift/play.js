@@ -4,8 +4,8 @@
 const {g,ui,clamp,mix}=R,{sin,cos,PI,max,min,abs,floor,round,hypot,sqrt,exp}=Math
 const meta={id:'17',slug:'lift',name:'浮岛起重机',tag:'吊装  ·  时机',tagline:'给云海里的小镇盖一座高楼',accent:'#ffce5c',theme:'light',
  how:'看准落点，点一下松开吊钩',star:'三星目标　零落空，一半楼层精准对齐',goal:'让每一层稳稳落在楼顶的方框上',levels:['云上街角','珊瑚公馆','飞行邮局','霞光饭店','星空旅舍']}
-const colors=['#f2624c','#23a5c2','#ffb13e','#3bb798','#6863c9']
-const clouds=[['#37aadd','#ffd7a5'],['#009cbe','#aff8e8'],['#7487d1','#ffd29b'],['#cf79aa','#ffbd7c'],['#203666','#428cbe']]
+const colors=['#e05232','#358c8b','#f4b53a','#ffffc8','#dc6647']
+const clouds=[['#668fbd','#ffe5b3'],['#009cbe','#aff8e8'],['#5591a6','#ffe2bd'],['#cf79aa','#ffbd7c'],['#203666','#428cbe']]
 let s
 const floorH=1.071
 function wave(t){
@@ -64,6 +64,22 @@ function step(dt){
  }else if(s.phase==='rest'&&s.t>.43){s.t=.0;s.phase='hang';s.fly=wave(0)}
 }
 function idle(dt){if(R.menu){s.t+=dt;s.fly=wave(s.t*.462)}}
+function shutters(x,y,z,j,scale){
+ // Hand-painted shutters and planter boxes are mounted outside the collision proxy.
+ const rust=j%3===0?'#14827b':'#ba3d27'
+ if(j%3===0){
+   g.shape('box',x,y-1.298,z+.758*scale,1.946,.463,.09,rust,0,.357,0)
+   for(let a=-2;a<=2;a++)g.shape('box',x+a*.37,y-1.309,z+.762*scale,.156,.466,.104,'#ffedc3',0,.357,0)
+ }else{
+   const h=j%2?.647:-.637
+   g.shape('tile',x+h,y-1.263,z+.263*scale,.548,.173,.167,'#9e4237')
+   g.shape('ball',x+h,y-1.316,z+.376*scale,.464,.238,.208,'#38844c')
+ }
+ if(j%2){
+   g.shape('tile',x+1.267,y+.01,z+.232*scale,.163,1.52,.178,'#ffffff')
+   g.shape('tile',x+1.305,y+.01,z+.356*scale,.195,1.314,.177,'#56ab76')
+ }
+}
 function suspended(x,y,z,h,angle,theme,roof,loose){
  g.at(roof?'topHall':'villa',x,y,z,1,0,angle*.02,-angle*.021,theme)
  if(loose)return
@@ -78,13 +94,25 @@ function paint(){
  const t=R.time,l=R.level,sky=clouds[l],menu=R.menu,cy=s.camera,a=s.fly
  g.start(sky[0],sky[1],[.769,.275,.125])
  const yaw=menu?.55+.14*sin(t*.39):s.yaw
- g.view(s.x*.47,s.y*.47,cy+(menu?.47:1.44),yaw,menu?.476:.472,22,menu?9.96:10.37,false,menu?341:387,sky[1],27,12)
- for(let i=0;i<16;i++){
+ g.view(s.x*.47,s.y*.47,cy+(menu?.47:1.44),yaw,menu?.476:.472,22,menu?12.38:10.37,false,menu?326:387,sky[1],26,8,[-.177,-.846,.885])
+ // Distant neighbourhoods stay behind the playable tower in camera space.
+ for(let i=0;i<4;i++){
+   const left=(i%2?1:-1)*(3.63+1.106*cos(i)),depth=8.67+i*.408
+   const X=cos(yaw)*left-sin(yaw)*depth,Y=sin(yaw)*left+cos(yaw)*depth
+   const K=.438+.12*cos(i*2),Z=cy-11.4+((i*3.847+12.3-.37*cy+15)%15)
+   g.group(X,Y,Z,.71*i,0,0,K,()=>{
+    g.at('skyIsland',0,0,-.404)
+    const n=1+i%3
+    for(let u=0;u<n;u++)g.at('villa',0,0,u*floorH,1,0,0,0,colors[(u+i+1)%5])
+    g.at('topHall',0,0,n*floorH,1,0,0,0,colors[(i+3)%5])
+   })
+ }
+ for(let i=0;i<12;i++){
    const b=i%2?-1:1,j=floor(i/2),x=sin(i*531.7)*4.45+b*(4.25+2.41*sin(i*4))+cos(t*.098+i),y=6.22+1.51*cos(i)
    const z=cy-8.56+((j*2.345+13.22+i*.54+.183*t)%17.2)
-   for(let f=0;f<3;f++)g.shape('ball',x+.982*f,y,z+(f===1?.396:0),2.792,1.81,1.314,'#fff5dc',0,0,0,.96,.66)
+   for(let f=0;f<3;f++)g.shape('ball',x+.982*f,y,z+(f===1?.396:0),2.792,1.49,1.013,'#fffcf3',0,0,0,.96,.66)
  }
- for(let i=0;i<6;i++){
+ for(let i=0;i<4;i++){
    const x=-3.68-3*cos(yaw)+1.332*sin(1.24*i)-i%2*.992+(i%2?7.6:0)
    const y=5.321-1.832*cos(i*5)
    const z=cy-7.55+(i*4.12+t*.258+6)%15.1
@@ -92,15 +120,22 @@ function paint(){
  }
  g.at('airplane',-13+((t*1.63+14)%22),3.578,cy+4.458+sin(t*.63),.584,.23,.051*sin(t),.18)
  g.at('skyIsland',0,0,-.404)
- if(!menu){
+ if(menu){
+  const ix=-4.39,iy=1.243
+  g.shape('pad',ix*.5,iy*.5,-.853,5.42,1.27,.52,'#264461',-.274)
+  g.shape('tile',ix,iy,-.521,1.297,1.297,.52,'#354465')
+  for(let i=0;i<9;i++)g.at('frame',ix,iy,-.274+i*1.463,.84)
+ }else{
    const ix=-4.112,iy=1.878
    g.shape('pad',ix*.5,iy*.5,-.864,5.11,1.236,.53,'#294569',-.428)
    g.shape('tile',ix,iy,-.522,1.393,1.393,.518,'#354465')
-   for(let i=0;i<14;i++)g.at('frame',ix,iy,-.274+i*1.754,1)
+   for(let i=0;i<14;i++)if(abs(i*1.754-cy)<12.4)g.at('frame',ix,iy,-.274+i*1.754,1)
  }
  for(let j=0;j<s.stack.length;j++){
    const f=s.stack[j]
-   g.at(j===s.goal-1?'topHall':'villa',f.x,f.y,j*floorH,1,0,0,0,f.col)
+   const squash=j===s.n-1?.084*sin(PI*s.squash):0
+   g.show(j===s.goal-1?'topHall':'villa',f.x,f.y,j*floorH,1+squash*.28,1+squash*.28,1-squash,0,0,0,f.col)
+   if(j<s.goal-1&&j>=s.n-6)shutters(f.x,f.y,j*floorH,j,1-squash)
  }
  if(!menu&&s.n<s.goal){
   // 落点取松钩瞬间的真实平面坐标
@@ -135,5 +170,102 @@ function readout(){
  tip:s.phase==='hang'?'落点变绿或金色时，点一下':s.phase==='fall'?'正在落下':s.phase==='miss'?'偏出楼顶':'接好下一层',
  note:'剩 '+s.lives+' 次机会   ·   精准 '+s.perfect+' 层   ·   '+q}
 }
-return {meta,start,control,step,paint,read:()=>s,readout,idle}
+
+function direction(P){
+ const {c,rect,dot,star,text,line,path,pose,ring,chamfer,spark,arrows,gains,pick,mono,hei,option}=P
+ const fg='#fff9df',hot='#ffc52c',small='#b9dbff',blue='#174294',navy='#102c68',water='#8fc5fa',brick='#ed4e32'
+ function floorPlan(x,y,w,h){
+   rect(x,y,w,h,0,blue)
+   for(let i=x+10;i<x+w;i+=10)rect(i,y,1,h,0,(i-x)%40?'#e7f1fe0b':'#cee7ff1a')
+   for(let i=y+10;i<y+h;i+=10)rect(x,i,w,1,0,(i-y)%40?'#e7f1fe0b':'#cee7ff1a')
+ }
+ function bolt(x,y){
+   line([x-4,y,x+4,y],water,1);line([x,y-4,x,y+4],water,1)
+ }
+ function ticks(x,y,n,ink){
+  for(let i=0;i<=n;i++)line([x+5*i,y,x+5*i,y+(i%10?i%5?4:7:12)],ink,1)
+ }
+ function house(x,y,k=1){
+  pose(x,y,0,k,()=>{
+   path([-26,-8,0,-23,26,-8,26,19,0,34,-26,19],fg,navy,1.8)
+   path([0,7,26,-8,26,19,0,34],hot,navy,1.5)
+   for(let i=0;i<3;i++){
+    path([-22+7*i,-2+4*i,-17+7*i,1+4*i,-17+7*i,11+4*i,-22+7*i,8+4*i],blue)
+    path([22-7*i,-2+4*i,17-7*i,1+4*i,17-7*i,11+4*i,22-7*i,8+4*i],navy)
+   }
+   path([-29,-9,-13,-20,12,-6,-1,8],brick,navy,1.5)
+   path([-13,-20,10,-35,36,-20,12,-6],hot,navy,1.5)
+   path([1,6,12,-6,27,-9],fg,navy,1.5)
+   line([15,-28,15,-45],navy,2)
+   path([16,-43,33,-43,28,-39,33,-34,16,-34],brick,navy,1)
+  })
+ }
+ function title(k){
+  path([-44,-166,433,-166,433,87,331,87,331,116,303,116,303,152,0,152,-44,152],navy)
+  path([-44,-166,433,-166,433,80,324,80,324,109,296,109,296,145,-44,145],blue)
+  for(let i=0;i<14;i++){rect(i*26,-16,.6,i>12?96:i>11?125:161,0,'#e2eaff1b')}
+  for(let i=0;i<5;i++)rect(0,14+i*26,i>3?296:i>2?324:407,.6,0,'#e2eaff1b')
+  text('建 筑 事 务 所    /    '+k.num,80,34,13,hot,820,'left',218)
+  text(meta.name,24,91,47,fg,930,'left',264,hei,fg,1.67)
+  ticks(22,127,50,water)
+  house(343,115,.921)
+  floorPlan(-45,519,480,303)
+  rect(-60,518,510,5,0,navy)
+  rect(21,507,345,39,0,hot,navy,1.65)
+  ticks(30,508,65,navy)
+  text(meta.how,195,531,16,navy,820)
+  for(let x of [21,369])for(let y of [563,731])bolt(x,y)
+  text(k.title,195,579,21,fg,780)
+  if(k.stars)gains(195,605,8,hot)
+  else text('地 块   '+k.num+'  /  '+k.of,195,606,14,small,720,'center',200,mono)
+  arrows(588,j=>{line([-8*j,0,9*j,0],hot,3);line([2*j,-7,9*j,0,2*j,7],hot,3)})
+  pick(57)
+  text(meta.star,195,717,13,small,630,'center',301)
+ }
+ function knob(x,y,h){
+  rect(x-18,y-18,36,36,1,h?hot:navy,water,1)
+  return h?navy:fg
+ }
+ function press(w,h,t,big,id,down){
+  const x=-w/2,y=-h/2
+  rect(x+4,y+4,w,h,0,navy)
+  rect(x,y,w,h,1,big?hot:blue,big?navy:fg,1.35)
+  if(big){
+   for(let a of [-1,1])for(let j=0;j<3;j++){
+    let b=a*(w/2-j*8-21)
+    path([b-6,-8,b,-8,b+6,8,b,8],navy)
+   }
+  }
+  text(id==='start'?'开 工':t,0,1,big?22:15,big?navy:fg,860)
+ }
+ function hud(d,q){
+  rect(8,12,374,64,0,blue,navy,2)
+  rect(66,18,258,34,0,navy)
+  text(d.left,75,36,16,fg,800,'left',140)
+  text(d.right,313,36,16,hot,760,'right',85)
+  rect(66,55,258,12,0,fg)
+  rect(66,55,258*q,12,0,hot)
+  ticks(70,55,50,navy)
+  floorPlan(15,672,360,78)
+  rect(15,672,360,38,0,hot,navy,1)
+  text(d.tip,195,692,17,navy,820)
+  text(d.note,195,731,14,fg,650)
+  for(let x of [27,363])bolt(x,731)
+ }
+ function sheet(k,title){
+  rect(34,154,330,438,0,navy);floorPlan(30,146,330,438)
+  rect(39,155,312,419,0,null,small,1.4)
+  for(let x of [39,351])for(let y of [155,574])bolt(x,y)
+  rect(40,156,310,70,0,hot)
+  ticks(46,156,59,navy)
+  text('地 块   '+k.num+'   /   '+k.title,60,197,16,navy,850,'left',192)
+  house(302,183,.88)
+  text(title,195,261,29,fg,850)
+ }
+ function mark(i,on){star(0,0,18,on,navy)}
+ return {title,hud,knob,press,sheet,mark,fg,hot,small,bubble:navy,r:1,rest:'暂时停工',win:'顺利封顶！',fail:'再试一次',final:'小镇落成！'}
+
+
+}
+return {meta,direction,start,control,step,paint,read:()=>s,readout,idle}
 })
