@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>拾光游乐场 · 22 款小游戏</title>
+<meta name="theme-color" content="#fbf4e0">
+<style>
+:root{--paper:#fcf5e3;--ink:#212632;--green:#0c675c;--border:2px solid var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+[hidden]{display:none!important}
+button,a{color:inherit;-webkit-tap-highlight-color:transparent;font:inherit;font-weight:750;text-decoration:none;touch-action:manipulation;cursor:pointer}
+button{background:none;border:none;padding:0}
+button:focus-visible,a:focus-visible{outline:4px solid #e76b32;outline-offset:4px}
+main{margin:0 auto;width:min(96%,1112px);padding:calc(23px + env(safe-area-inset-top)) 16px calc(27px + env(safe-area-inset-bottom))}
+header,section h1,.row,.tag,.brand,.where,footer,nav,.close,.tray,.filters{display:flex;align-items:center;justify-content:space-between}
+header{padding:0 0 19px;border-bottom:var(--border)}
+.brand{font-size:22px;font-weight:950;gap:10px;letter-spacing:-.04em}
+.brand svg{width:43px;height:40px;transform:rotate(-10deg)}
+.badge{font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.02em}
+#random{display:flex;align-items:center;gap:7px;background:#ffce54;font-size:15px;border:var(--border);box-shadow:2px 3px 0 var(--ink);border-radius:30px;padding:9px 19px}
+#random svg{width:19px;height:19px;transform:rotate(13deg)}
+#random:active,.hero:active{transform:translate(2px,2px);box-shadow:none}
+.row{margin:28px 0 16px}
+.row h1{margin:0;letter-spacing:-.04em;font-weight:950;font-size:clamp(27px,3.3vw,43px);line-height:1.16}
+.sub{font-size:14px;color:#5d614f;font-weight:600;margin-left:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:19px}
+.hero{background:var(--bg);display:flex;isolation:isolate;align-items:stretch;border:var(--border);border-radius:24px;box-shadow:3px 4px 0 var(--ink);overflow:hidden;min-height:188px;position:relative}
+.hero.warm{color:#fff6e5}
+.hero .face{overflow:hidden;flex:none;position:relative;width:40%;display:flex;align-items:center;justify-content:center}
+.hero .face img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transition:transform .2s ease}
+.hero .copy{position:relative;flex:1;padding:23px clamp(15px,2vw,32px);display:flex;align-items:flex-start;flex-direction:column;justify-content:center}
+.hero h2{font-weight:960;white-space:nowrap;line-height:1.2;font-size:clamp(22px,2.1vw,31px);letter-spacing:-.045em;margin:7px 0 16px}
+.hero .launch{display:flex;gap:20px;border-radius:12px;background:var(--paper);border:var(--border);align-items:center;color:var(--ink);font-size:15px;line-height:1;padding:10px 13px;white-space:nowrap}
+.launch b{font-size:20px;line-height:.8}
+nav{gap:12px;align-items:center;margin:35px 0 17px}
+.filters{gap:7px;justify-content:flex-start;flex-wrap:wrap}
+.filters button{font-size:15px;padding:8px 16px;border-radius:40px;border:2px solid #dcd5be}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#again{display:flex;white-space:nowrap;max-width:100%;font-size:14px;gap:7px;align-items:center;color:var(--green)}
+#again img{border-radius:7px;border:1px solid var(--ink)}
+#again.back{background:#e5ead9;padding:6px 12px;border-radius:9px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:19px 16px}
+.card{position:relative;display:block}
+.thumb{position:relative;overflow:hidden;display:block;aspect-ratio:1;border-radius:20px;border:var(--border);background:#feefd4}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
+.flag{position:absolute;left:9px;top:9px;font:700 12px ui-monospace,Menlo,monospace;background:var(--paper);border:1.6px solid var(--ink);padding:3px 7px;border-radius:8px}
+.caption{display:flex;justify-content:space-between;align-items:center;font-size:clamp(16px,1.56vw,20px);font-weight:900;margin:11px 1px 0;letter-spacing:-.03em}
+.arrow{font-size:16px;line-height:1;color:#182337}
+.how{font-size:14px;letter-spacing:.01em;font-weight:550;margin:1px 1px 0;display:flex;gap:7px;flex-wrap:wrap;align-items:center;color:#5d6159}
+.led{width:4px;height:4px;border-radius:50%;background:#7d867b}
+footer{gap:5px;flex-wrap:wrap;font-size:13px;color:#626354;margin-top:30px;padding-top:18px;border-top:1px solid #c8c6b3}
+footer a{color:var(--green);padding:2px 0}
+body.live{height:100%;overscroll-behavior:none;overflow:hidden}
+#view{z-index:10;position:fixed;inset:0;background:#172431;color:var(--paper);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.tray{padding:0 max(16px,env(safe-area-inset-left));height:47px;flex:none}
+#frame{flex:1;min-height:0;min-width:0;position:relative}
+iframe{display:block;width:100%;height:100%;position:absolute;inset:0;border:none;touch-action:none}
+.close{font-size:15px;color:#fff;line-height:1;gap:.5em;height:42px;min-width:72px}
+#goNext{justify-content:flex-end;color:#ffd474}
+#now{font-weight:700;font-size:14px}
+@media(hover:hover)and (prefers-reduced-motion:no-preference){.card:hover img,.hero:hover img{transform:scale(1.045)}.card:hover .caption{color:#0d7362}.hero:hover .launch{background:#ffda71}}
+@media (max-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{min-height:160px}.hero .copy{padding:16px}.hero h2{font-size:23px}.hero .launch{font-size:14px;padding:9px 12px}}
+@media (max-width:760px){main{width:100%}.two{gap:13px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{flex-direction:column;border-radius:19px;box-shadow:2px 3px 0 var(--ink)}.hero .face{width:100%;aspect-ratio:1.21}.hero .copy{padding:13px 8%;gap:0}.hero .badge{font-size:11px}.hero h2{font-size:clamp(19px,4.5vw,26px);margin:3px 0 10px}.hero .launch{width:100%;justify-content:space-between;padding:10px 9px;font-size:14px}.row{margin:22px 0 13px}.row h1{font-size:27px}.sub{font-size:12px}.filters{flex-wrap:nowrap;gap:6px;flex:1}.filters button{font-size:14px;padding:7px 12px}.brand{font-size:20px;gap:6px}.brand svg{width:38px;height:33px}#random{font-size:14px;padding:8px 14px}nav{flex-wrap:wrap;margin:26px 0 15px}#again{font-size:13px}header{padding-bottom:15px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:17px 13px}.caption{font-size:17px;line-height:1.4;margin-top:8px}.thumb{border-radius:17px}.how{font-size:13px}.flag{font-size:11px}.filters button{flex:1;padding:8px 6px;white-space:nowrap}.filters{width:100%;flex:auto}.row h1{font-size:24px}#again{margin-left:0}.sub{font-size:11px;text-align:right}.brand{font-size:19px}}
+@media(max-width:360px){main{padding-left:11px;padding-right:11px}.filters button{font-size:13px}.hero h2{font-size:17px}.row{align-items:flex-start;flex-direction:column;gap:4px}.sub{margin:0}.caption{font-size:15px}.hero .copy{padding:10px}.hero .badge{font-size:10px}.how{font-size:12px}.arrow{display:none}.tray{padding:0 9px}.close{font-size:13px}}
+</style></head>
+<body>
+<main id="home">
+<header>
+<div class="brand"><svg viewBox="0 0 48 43" fill="none" stroke="#222734" stroke-width="3" aria-hidden="true"><path d="M9 14V6Q9 1 14 1H39Q44 1 44 6V28Q44 33 39 33H14Q9 33 9 28Z" fill="#6fcab9"/><rect x="3" y="9" width="34" height="32" rx="7" fill="#ffca5c"/><path d="M10 21V15H15M30 29V35H24"/><path d="M16 18 26 25 16 32Z" fill="#222734"/></svg>拾光游乐场</div>
+<button id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" rx="5"/><g fill="currentColor"><circle cx="7" cy="7" r="2.1"/><circle cx="17" cy="17" r="2.1"/><circle cx="12" cy="12" r="2.1"/></g></svg>随机一局</button>
+</header>
+<section id="heroes">
+<div class="row"><h1>合成一顶皇冠</h1><div class="sub">按住瞄准，松手投下。同级相遇就长大。</div></div>
+<div class="two" id="pals"></div>
+</section>
+<nav><div class="filters" id="tabs" aria-label="按游戏类型筛选"></div><a id="again" hidden></a></nav>
+<div class="grid" id="cards"></div>
+<footer><span id="tot">22 款小游戏</span><a href="#top" id="up">回到顶部 ↑</a></footer>
+</main>
+<section id="view" hidden><div class="tray"><button class="close" id="back">‹ 返回</button><span id="now"></span><button class="close" id="goNext">换一款 ›</button></div><div id="frame"></div></section>
+<script>
+'use strict'
+const data=[{"key":"01","slug":"dash","name":"海岛障碍赛","stage":"3 关","how":"左右滑动","mode":"平面","target":"flat/index.html#play/dash"},{"key":"02","slug":"heist","name":"黑猫点灯记","stage":"8 关","how":"一笔连线","mode":"平面","target":"flat/index.html#play/heist"},{"key":"03","slug":"stack","name":"早餐叠高塔","stage":"3 关","how":"点一下","mode":"平面","target":"flat/index.html#play/stack"},{"key":"04","slug":"parking","name":"猫咪停车场","stage":"8 关","how":"拖动车辆","mode":"平面","target":"flat/index.html#play/parking"},{"key":"05","slug":"slice","name":"缤纷果切摊","stage":"3 关","how":"划过水果","mode":"平面","target":"flat/index.html#play/slice"},{"key":"06","slug":"office","name":"准点下班吧","stage":"3 关","how":"按住与松开","mode":"平面","target":"flat/index.html#play/office"},{"key":"07","slug":"reef","name":"珊瑚湾集结号","stage":"3 关","how":"拖动游泳","mode":"平面","target":"flat/index.html#play/reef"},{"key":"08","slug":"rescue","name":"弹射救援","stage":"8 关","how":"后拉松手","mode":"平面","target":"flat/index.html#play/rescue"},{"key":"09","slug":"drift","name":"霓虹弯道赛","stage":"3 关","how":"按住与松开","mode":"平面","target":"flat/index.html#play/drift"},{"key":"10","slug":"quilt","name":"拼好最后一格","stage":"8 关","how":"拖动拼块","mode":"平面","target":"flat/index.html#play/quilt"},{"key":"11","slug":"hop","name":"云端快递","stage":"5 关","how":"按住松开","mode":"平面","target":"flat/index.html#play/hop"},{"key":"12","slug":"mirror","name":"月光修理铺","stage":"8 关","how":"点击转镜","mode":"平面","target":"flat/index.html#play/mirror"},{"key":"13","slug":"pop","name":"爆米花节拍","stage":"5 关","how":"看圈轻点","mode":"平面","target":"flat/index.html#play/pop"},{"key":"14","slug":"sprout","name":"蘑菇合伙人","stage":"8 关","how":"点选两只","mode":"平面","target":"flat/index.html#play/sprout"},{"key":"15","slug":"rail","name":"极光调度站","stage":"5 关","how":"点击道岔","mode":"平面","target":"flat/index.html#play/rail"},{"key":"16","slug":"snow","name":"雪线快递","stage":"5 关","how":"左右拖动","mode":"立体","target":"3d/index.html#snow"},{"key":"17","slug":"lift","name":"浮岛起重机","stage":"5 关","how":"点击松钩","mode":"立体","target":"3d/index.html#lift"},{"key":"18","slug":"orbit","name":"星轨翻盘","stage":"10 关","how":"滑动翻盘","mode":"立体","target":"3d/index.html#orbit"},{"key":"19","slug":"magnet","name":"磁力小工厂","stage":"5 关","how":"连线吸附","mode":"立体","target":"3d/index.html#magnet"},{"key":"20","slug":"bay","name":"潮汐小港","stage":"5 关","how":"画线启航","mode":"立体","target":"3d/index.html#bay"},{"key":"21","slug":"amei","name":"阿妹冲上云霄","stage":"11 级","how":"拖动投放","mode":"合成","target":"merge/index.html#amei"},{"key":"22","slug":"gulu","name":"咕噜抱住月亮","stage":"11 级","how":"拖动投放","mode":"合成","target":"merge/index.html#gulu"}]
+const media={"01":"icons/01.png","02":"icons/02.png","03":"icons/03.png","04":"icons/04.png","05":"icons/05.png","06":"icons/06.png","07":"icons/07.png","08":"icons/08.png","09":"icons/09.png","10":"icons/10.png","11":"icons/11.png","12":"icons/12.png","13":"icons/13.png","14":"icons/14.png","15":"icons/15.png","16":"3d/画面/16-snow.png","17":"3d/画面/17-lift.png","18":"3d/画面/18-orbit.png","19":"3d/画面/19-magnet.png","20":"3d/画面/20-bay.png","21":"icons/21.png","22":"icons/22.png"}
+const inputs=null
+const $=id=>document.getElementById(id),pic=item=>media[item.key]
+function write(k,v){try{localStorage.setItem('sg.shelf.'+k,v)}catch(e){}}
+function get(k){try{return localStorage.getItem('sg.shelf.'+k)}catch(e){}}
+let last=get('last'),filter='全部',current=null,slot=0,subset=data
+const find=k=>data.find(v=>v.key===k)
+const newest=data.slice(15,20).concat(data.slice(0,15))
+const hero=(g,i)=>'<a href="#'+g.key+'" class="hero '+(i?'warm':'')+'" style="--bg:'+(i?'#493989':'#87dff2')+'"><div class="face"><img src="'+pic(g)+'" alt=""></div><div class="copy"><span class="badge">'+(i?'月夜探险团':'云端飞行队')+'　/　11 级</span><h2>'+g.name+'</h2><span class="launch">开始合成 <b>↗</b></span></div></a>'
+const card=g=>'<a href="#'+g.key+'" class="card"><span class="thumb"><img src="'+pic(g)+'" loading="lazy" width="256" height="256" alt=""><span class="flag">'+g.key+'</span></span><div class="caption">'+g.name+'<span class="arrow">↗</span></div><div class="how">'+g.how+'<span class="led"></span>'+g.stage+'</div></a>'
+function recent(){
+ const g=find(last),el=$('again')
+ el.hidden=!g
+ if(g){el.href='#'+g.key;el.innerHTML='<img width="22" height="22" src="'+pic(g)+'" alt=""> 上次玩过 · '+g.name+' ↗'}
+}
+function draw(next){
+ filter=next
+ const all=next==='全部',pal=next==='合成'
+ $('tabs').innerHTML=[['全部','全部 22'],['合成','合成 2'],['立体','3D 5'],['平面','2D 15']].map(([id,t])=>'<button data-k="'+id+'" aria-pressed="'+(filter===id)+'">'+t+'</button>').join('')
+ subset=all?data:data.filter(q=>q.mode===filter)
+ $('heroes').hidden=!all
+ const list=all?newest:subset
+ $('cards').innerHTML=list.map(card).join('')
+ $('tot').textContent=all?'111 关 · 两套 11 级合成 · 进度保存在本机':pal?'两套造型，进度和最高分分开保存':next+'游戏 · 共 '+list.length+' 款'
+ recent()
+}
+function shuffle(){
+ let a=subset.filter(d=>d.key!==(current||last));if(!a.length)a=subset
+ const k=a[Math.floor(Math.random()*a.length)].key
+ if(current)location.replace('#'+k);else location.hash=k
+}
+$('tabs').onclick=e=>{if(e.target.dataset.k)draw(e.target.dataset.k)}
+$('random').onclick=shuffle;$('goNext').onclick=shuffle
+$('pals').innerHTML=data.slice(-2).map(hero).join('')
+$('up').onclick=e=>{e.preventDefault();window.scrollTo(0,0)}
+function closeGame(){
+ if(!current)return
+ history.replaceState(null,'',location.href.split('#')[0])
+ route()
+}
+$('back').onclick=closeGame
+addEventListener('message',e=>{
+ const f=$('frame').firstElementChild
+ if(!f||e.source!==f.contentWindow||e.data!=='sg-leave')return
+ closeGame()
+})
+function route(){
+ const game=find(location.hash.slice(1))
+ if(current&&game&&game.key===current)return
+ if(current){
+   let old=$('frame').firstElementChild
+   try{old.contentWindow.dispatchEvent(new Event('pagehide'))}catch(e){}
+   old.remove()
+ }
+ if(!game){
+  current=null;$('home').hidden=false;document.body.classList.remove('live')
+  $('view').hidden=true;document.title='拾光游乐场 · 22 款小游戏'
+  recent();window.scrollTo(0,slot)
+  return
+ }
+ if(!current)slot=window.scrollY
+ current=game.key;last=current;write('last',current)
+ $('home').hidden=true;$('view').hidden=false;document.body.classList.add('live')
+ $('now').textContent=game.name;document.title=game.name+' · 拾光游乐场'
+ let f=document.createElement('iframe')
+ f.title=game.name;f.allow='autoplay';$('frame').append(f)
+ if(inputs){
+   let frame=inputs[game.mode].replaceAll('__SG_SLUG__',game.slug)
+   if(game.mode==='立体')frame=frame.replace('__SG_MESH__',()=>inputs.assets[current])
+   f.srcdoc=frame
+ }else f.src=game.target
+}
+addEventListener('hashchange',route);draw(filter);route()
+</script>
+</body></html>
