@@ -1,0 +1,8 @@
+{
+  "description": "星轨翻盘 · 翻转星轨，送回发光星球",
+  "projectname": "sg18orbit",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

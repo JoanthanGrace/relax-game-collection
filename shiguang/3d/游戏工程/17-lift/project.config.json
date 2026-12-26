@@ -1,0 +1,8 @@
+{
+  "description": "浮岛起重机 · 抓准时机，在云层上建起彩色街区",
+  "projectname": "sg17lift",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

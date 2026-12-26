@@ -1,0 +1,8 @@
+{
+  "description": "磁力小工厂 · 移动磁铁，把彩色零件送回收纳槽",
+  "projectname": "sg19magnet",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

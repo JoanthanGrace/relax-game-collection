@@ -1,0 +1,8 @@
+{
+  "description": "雪线快递 · 沿山道收集星章，安全滑进终点",
+  "projectname": "sg16snow",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

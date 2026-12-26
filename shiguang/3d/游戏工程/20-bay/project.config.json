@@ -1,0 +1,8 @@
+{
+  "description": "潮汐小港 · 画出航线，引导小船停靠",
+  "projectname": "sg20bay",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}
