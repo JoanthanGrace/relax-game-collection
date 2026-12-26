@@ -1,0 +1,8 @@
+{
+  "description": "海岛障碍赛 · 带猫狗挑战玩具赛道",
+  "projectname": "sg01dash",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

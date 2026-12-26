@@ -1,0 +1,8 @@
+{
+  "description": "珊瑚湾集结号 · 邀请伙伴，组成鱼群",
+  "projectname": "sg07reef",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

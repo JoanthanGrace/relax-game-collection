@@ -1,0 +1,8 @@
+{
+  "description": "缤纷果切摊 · 切开果实，避开刺球",
+  "projectname": "sg05slice",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

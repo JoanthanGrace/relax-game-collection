@@ -1,0 +1,8 @@
+{
+  "description": "猫咪停车场 · 让橘猫的小车开出车库",
+  "projectname": "sg04parking",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

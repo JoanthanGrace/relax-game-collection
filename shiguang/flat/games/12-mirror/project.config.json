@@ -1,0 +1,8 @@
+{
+  "description": "月光修理铺 · 反射月光，点亮星灯",
+  "projectname": "sg12mirror",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

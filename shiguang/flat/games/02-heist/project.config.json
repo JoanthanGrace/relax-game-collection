@@ -1,0 +1,8 @@
+{
+  "description": "黑猫点灯记 · 一笔点亮宝石灯",
+  "projectname": "sg02heist",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "description": "拼好最后一格 · 让每块零件严丝合缝",
+  "projectname": "sg10quilt",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

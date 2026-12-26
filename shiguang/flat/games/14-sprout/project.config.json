@@ -1,0 +1,8 @@
+{
+  "description": "蘑菇合伙人 · 合成一只蘑菇王",
+  "projectname": "sg14sprout",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

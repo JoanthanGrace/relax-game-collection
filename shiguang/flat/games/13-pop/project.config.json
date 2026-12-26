@@ -1,0 +1,8 @@
+{
+  "description": "爆米花节拍 · 踩准拍子，爆出奶油花",
+  "projectname": "sg13pop",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "description": "霓虹弯道赛 · 踩准弯心，顺利出弯",
+  "projectname": "sg09drift",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

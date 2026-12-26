@@ -1,0 +1,8 @@
+{
+  "description": "云端快递 · 蓄好力，把快递送上浮岛",
+  "projectname": "sg11hop",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

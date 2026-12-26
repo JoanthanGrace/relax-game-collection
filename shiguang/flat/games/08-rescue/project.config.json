@@ -1,0 +1,8 @@
+{
+  "description": "弹射救援 · 让救援球飞到雏鸟身边",
+  "projectname": "sg08rescue",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "description": "早餐叠高塔 · 垒一座不会倒的早餐塔",
+  "projectname": "sg03stack",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

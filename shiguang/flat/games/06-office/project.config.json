@@ -1,0 +1,8 @@
+{
+  "description": "准点下班吧 · 绿灯跑，红灯藏",
+  "projectname": "sg06office",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

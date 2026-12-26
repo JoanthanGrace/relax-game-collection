@@ -1,0 +1,8 @@
+{
+  "description": "极光调度站 · 给每辆小火车指对路",
+  "projectname": "sg15rail",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}
