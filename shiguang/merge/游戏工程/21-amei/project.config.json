@@ -1,0 +1,8 @@
+{
+  "description": "阿妹冲上云霄",
+  "projectname": "sg21amei",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

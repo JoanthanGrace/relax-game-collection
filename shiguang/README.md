@@ -1,5 +1,11 @@
 # 拾光游戏集
 
+## 阿妹和咕噜合成馆
+
+打开 [merge/index.html](merge/index.html)，从《阿妹冲上云霄》和《咕噜抱住月亮》任选一款。轻点投放，也可以按住拖动，松手垂直落下。每次同级接触就合出大一号的造型，目标是第 11 级皇冠。进度与最高分分开记录。
+
+[玩法、独立工程与复现方法](merge/README.md)
+
 ## 拾光游乐场
 
 打开 [flat/index.html](flat/index.html) 即可离线试玩 15 款、81 关。每个 [独立小游戏](flat/games) 的根目录包含 game.js、game.json、project.config.json 和本地音效。解开到本机后选择一款的文件夹导入抖音小游戏开发者工具。无需安装第三方库。

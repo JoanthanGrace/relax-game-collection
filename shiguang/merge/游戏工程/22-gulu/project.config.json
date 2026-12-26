@@ -1,0 +1,8 @@
+{
+  "description": "咕噜抱住月亮",
+  "projectname": "sg22gulu",
+  "compileType": "game",
+  "setting": {
+    "es6": true
+  }
+}

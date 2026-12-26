@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#122c3b"><title>阿妹和咕噜 · 合成馆</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102c3b;font-family:-apple-system,"PingFang SC","Microsoft Yahei",sans-serif;color:#fff9e9}body{--tone:#8af3cf;--bg:#122d40;--alt:#1e455a;--txt:#c7ddde;--edge:#386176}
+body.cat{--tone:#ffda86;--bg:#271c3b;--alt:#45325f;--txt:#e1d1eb;--edge:#694f7e}
+main{display:flex;align-items:center;justify-content:center;width:100%;height:100%;height:100dvh;gap:clamp(28px,5vw,85px);background:radial-gradient(ellipse at 50% 35%,var(--alt),var(--bg) 78%);position:relative;padding:18px}
+aside{width:clamp(220px,30vw,354px);position:relative;isolation:isolate}
+header{display:flex;align-items:center;gap:10px;font-weight:750;color:var(--tone);letter-spacing:.14em;font-size:14px}
+mark{display:inline-block;height:15px;width:15px;border-radius:100%;border:3px solid var(--tone);background:none;box-shadow:10px 0 var(--tone);margin-right:13px}
+h1{margin:20px 0 12px;font-size:clamp(32px,4.2vw,62px);letter-spacing:-.05em;line-height:1.17;font-weight:950}p{font-size:16px;margin:0;color:var(--txt);line-height:1.75}nav{display:grid;gap:12px;margin:34px 0 24px}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;gap:14px;align-items:center;background:var(--alt);text-align:left;color:inherit;border:1px solid var(--edge);border-radius:20px;padding:12px 15px;transition:transform .14s}button:focus-visible,canvas:focus-visible{outline:3px solid var(--tone);outline-offset:4px}button:hover{transform:translateY(-2px)}
+button .av{width:58px;height:58px}button strong{font-size:19px;white-space:nowrap}button b{color:var(--txt);font-size:12px;display:block;margin-top:5px;letter-spacing:.05em}button[aria-pressed=true]{background:var(--tone);border-color:var(--tone);color:#192936}button[aria-pressed=true] b{color:#294353}
+small{font-size:13px;color:var(--txt)}.case{width:min(50vw,calc(48dvh - 18px),474px);height:calc(100% - 8px);max-height:964px;position:relative;box-shadow:0 24px 56px #07092373;border:6px solid #0d1722;border-radius:30px;overflow:hidden}
+#screen{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;outline:0;user-select:none}
+@media(max-width:720px),(max-height:510px){
+main{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);gap:0;flex-direction:column}aside{width:100%;display:flex;justify-content:center;padding:5px 10px}
+header,h1,p,small,button b{display:none}nav{margin:0;display:flex;gap:10px}button{padding:3px 12px 3px 6px;gap:7px;border-radius:22px}button .av{width:25px;height:25px}button strong{font-size:13px}button:hover{transform:none}.case{width:100%;height:auto;flex:1;min-height:0;max-height:none;border:0;border-radius:0;box-shadow:none}}
+@media(max-height:500px) and (orientation:landscape){main{flex-direction:row}aside{width:44%;height:auto}nav{display:grid}button b{display:block;font-size:10px}button{padding:6px 16px 6px 9px}.case{height:100%;width:56%}}
+</style></head>
+<body><main><aside><header><mark></mark>拾光游乐场　·　合成馆</header><h1>再合一次，<br>就差一颗。</h1>
+<p>轻点投放，或按住左右瞄准再松手。<br>把两颗同级小球合成一颗更大的。</p>
+<nav><button data-theme="amei" aria-label="选择阿妹冲上云霄"><canvas class="av" width="144" height="144"></canvas><strong>阿妹冲上云霄<b>21　·　云端飞行队</b></strong></button>
+<button data-theme="gulu" aria-label="选择咕噜抱住月亮"><canvas class="av" width="144" height="144"></canvas><strong>咕噜抱住月亮<b>22　·　月夜探险团</b></strong></button></nav>
+<small>各 11 级　·　进度分开保存　·　默认静音</small></aside>
+<div class="case"><canvas id="screen" tabindex="0" aria-label="点击开始游戏。按住瞄准，松手投放。方向键移动，空格键投放。"></canvas></div></main>
+<!--SOURCE-->
+<script>
+(function(){
+'use strict'
+const main=document.querySelector('#screen'),sheet=document.createElement('canvas'),tabs=Array.from(document.querySelectorAll('button'))
+let game,key,last=0,held=null,pending=0,finger=195,visible=true,bank={}
+const audioFiles=/*SOUND*/
+const host={canvas:main,sheet,get(k){return localStorage.getItem(k)},save(k,v){localStorage.setItem(k,v)},
+ sound(id){if(!audioFiles[id])return
+  let fx=bank[id]
+  if(!fx){bank[id]=fx=new Audio(audioFiles[id]);fx.volume=.39}
+  else fx.currentTime=0
+  fx.play().catch(()=>{})
+ },silence(){for(let a of Object.values(bank))a.pause()}}
+function cancel(){if(game)game.point('cancel',0,0);held=null}
+function adapt(){if(!game)return;cancel();const b=main.getBoundingClientRect();game.resize(b.width,b.height,devicePixelRatio||1);game.draw()}
+function change(){
+ const k=location.hash==='#gulu'?'gulu':'amei'
+ if(k===key)return
+ cancel();if(game)game.release()
+ key=k;document.body.classList.toggle('cat',key==='gulu')
+ tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===key?'true':'false'))
+ game=PuffGame(host,PuffWorld,PuffArt,key);document.title=game.data().name+' · 合成馆'
+ adapt();last=0;finger=195
+}
+for(const b of tabs){
+ const isDog=b.dataset.theme==='amei';PuffArt(b.querySelector('canvas').getContext('2d'),isDog,isDog?2:1,72,72,70)
+ b.addEventListener('click',()=>{location.hash=b.dataset.theme;main.focus({preventScroll:true})})
+}
+function point(k,e){
+ if(k==='down'){if(held!==null||e.button!==0)return;held=e.pointerId;try{main.setPointerCapture(held)}catch(_){}}
+ if(e.pointerId!==held)return
+ e.preventDefault();const b=main.getBoundingClientRect();game.point(k,e.clientX-b.left,e.clientY-b.top)
+ if(k==='up'||k==='cancel')held=null
+ game.draw()
+}
+for(let q of ['down','move','up','cancel'])main.addEventListener('pointer'+q,e=>point(q,e),{passive:false})
+main.addEventListener('lostpointercapture',e=>{if(e.pointerId===held)cancel()})
+main.addEventListener('contextmenu',e=>e.preventDefault())
+window.addEventListener('keydown',e=>{
+ if(!game||held!==null||e.target.tagName==='BUTTON')return
+ const d=game.data(),p=(k,x,y)=>game.point(k,x*d.k+d.ox,y*d.k+d.oy)
+ if(e.code==='Escape'){game.pause();game.draw();return}
+ if(!['Space','Enter','ArrowLeft','ArrowRight'].includes(e.code))return
+ e.preventDefault()
+ if(d.mode==='play'){
+  if(!d.aim)finger=d.hover
+  if(!d.aim)p('down',finger,401)
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){finger=Math.min(371,Math.max(19,finger+(e.code==='ArrowLeft'?-13:13)));p('move',finger,401)}
+  else if(!e.repeat)p('up',finger,401)
+ }else if((e.code==='Space'||e.code==='Enter')&&!e.repeat){const y=d.mode==='home'?590:d.mode==='book'?660:499;p('down',195,y);p('up',195,y)}
+ game.draw()
+})
+function raf(t){pending=0;if(!visible)return;game.advance(last?Math.min(.095,(t-last)/1000):0);last=t;game.draw();pending=requestAnimationFrame(raf)}
+function hide(){if(!visible)return;visible=false;cancel();game.pause();game.draw();if(pending)cancelAnimationFrame(pending);pending=0;last=0}
+function show(){if(visible||document.hidden)return;visible=true;adapt();if(!pending)pending=requestAnimationFrame(raf)}
+document.addEventListener('visibilitychange',()=>document.hidden?hide():show());window.addEventListener('pagehide',hide);window.addEventListener('pageshow',show)
+window.addEventListener('resize',adapt);window.addEventListener('hashchange',change)
+if(window.ResizeObserver)new ResizeObserver(adapt).observe(main)
+change();pending=requestAnimationFrame(raf)
+})()
+</script></body></html>
