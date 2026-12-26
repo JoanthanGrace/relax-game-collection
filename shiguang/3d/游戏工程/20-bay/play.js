@@ -15,7 +15,7 @@ function toSea(x,y){return {x:clamp((x-195)/scale,-3.738,3.738),y:clamp(((385-y)
 function toUI(x,y,z=0){return [195+x*scale,385-(y*sin(pitch)+(z-.085)*cos(pitch))*scale]}
 function job(){
  const [id,x]=s.jobs[s.count]
- Object.assign(s,{id,x,y:-4.29,lastX:x,lastY:-4.29,path:[],plan:[],mode:'ready',time:0,angle:0,canGo:false,covered:0})
+ Object.assign(s,{id,x,y:-4.29,lastX:x,lastY:-4.29,path:[],plan:[],tooLong:false,unsafe:-1,mode:'ready',time:0,angle:0,canGo:false,covered:0})
  s.dock=s.bins[id];s.fail='';s.wake=[]
 }
 function start(l,menu){
@@ -38,10 +38,15 @@ function recheck(){
  s.unsafe=unsafe
 }
 function push(q,last=false){
+ if(s.tooLong)return
  let path=s.plan,prev=path[path.length-1],d=hypot(q.x-prev.x,q.y-prev.y)
  if(d<.166&&!last)return
  if(path.length>2&&hypot(q.x-path[path.length-2].x,q.y-path[path.length-2].y)<.163&&!last){path.pop();recheck();return}
- if(d>.01&&path.length<157)path.push(q)
+ if(d>.01){
+  // Never silently truncate a route. Keep the last slot for the exact dock position.
+  if(path.length>=(last?158:157)){s.tooLong=true;return}
+  path.push(q)
+ }
  recheck()
 }
 function control(k,x,y){
@@ -54,14 +59,14 @@ function control(k,x,y){
  if(k==='down'){
    if(hypot(p.x-s.x,p.y-s.y)>1.097){R.say('从拖轮上开始画',195,139,'#b8fffe');return}
    if(s.mode==='sail')s.retries++
-   s.mode='draw';s.plan=[{x:s.x,y:s.y}];s.unsafe=-1;R.sound('tap')
+   s.mode='draw';s.plan=[{x:s.x,y:s.y}];s.unsafe=-1;s.tooLong=false;R.sound('tap')
  }else if(s.mode==='draw'){
    push(p)
    if(k==='up'){
      const near=hypot(p.x-s.dock.x,p.y-s.dock.y)<1.066
      if(near)push({x:s.dock.x,y:s.dock.y},true)
-     if(!near||s.unsafe>=0){
-       R.say(near?'航线撞礁，换个弯':'请画到'+colors[s.id]+'码头',195,146,'#ffde84',.93)
+     if(!near||s.unsafe>=0||s.tooLong){
+       R.say(s.tooLong?'航线太长了，换条近路':near?'航线撞礁，换个弯':'请画到'+colors[s.id]+'码头',195,146,'#ffde84',.93)
        R.sound('tap');s.mode='ready';s.plan=[];return
      }
      s.plan=soften(s.plan);s.path=s.plan.slice(1);s.mode='sail';s.time=0;R.sound('whoosh')
@@ -105,6 +110,9 @@ function step(dt){
    return
  }
  if(!s.path.length){
+   if(hypot(s.x-s.dock.x,s.y-s.dock.y)>.03){
+    s.mode='ready';s.plan=[];s.retries++;R.say('还没靠岸，从船上接着画',195,146,'#ffde84');return
+   }
    s.mode='dock';s.count++;s.time=0;s.score+=320+max(0,round(340-18*s.covered))
    R.sound('pick');R.burst(s.x,s.y,.59,'#ffdb59',22,.924);R.say('靠岸成功',195,278,'#fff19b')
    if(s.count===s.n)R.finish(true,s.score+floor((s.limit-R.elapsed)*12),1+(s.bumps===0?1:0)+(s.retries===0&&s.bumps===0?1:0),'全部 '+s.n+' 艘到港，耗时 '+R.elapsed.toFixed(1)+' 秒')
@@ -188,7 +196,7 @@ function paint(){
  boat(s.x,s.y,s.mode==='dock'?.303:.052,1.183,s.angle,s.id,t)
 }
 function readout(){
- let tip={ready:'按住小船，画到'+colors[s.id]+'码头',draw:s.unsafe>=0?'航线变红了，绕开礁石':'画到发光码头，松手启航',sail:'航行中，可以从船上重新画线',dock:'安全靠岸',bump:'等待帆船通过'}[s.mode]
+ let tip={ready:'按住小船，画到'+colors[s.id]+'码头',draw:s.tooLong?'航线太长了，松手重新画':s.unsafe>=0?'航线变红了，绕开礁石':'画到发光码头，松手启航',sail:'航行中，可以从船上重新画线',dock:'安全靠岸',bump:'等待帆船通过'}[s.mode]
  return {left:'到港  '+s.count+' / '+s.n+' 艘',right:max(0,s.limit-R.elapsed).toFixed(1)+' 秒',progress:s.count/s.n,
  tip,note:(s.ferries.length?'留意横穿的帆船':'注意礁石周围的白边')+'    ·    '+s.score+' 分'}
 }
